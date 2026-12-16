@@ -1,0 +1,164 @@
+% lern-modern.sty -- Lernvorlage "Modern / futuristisch" (pdflatex)
+% Gleiche Befehle wie lern-cozy.sty. Optionen: [dunkel] dunkler Bildschirm-Look, [druck] ohne Hintergrund.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-modern}[2026/12/14 Lernvorlage modern-futuristisch]
+\newif\iflm@dunkel \newif\iflm@druck
+\lm@dunkeltrue   % nur noch dunkel
+\DeclareOption{dunkel}{\lm@dunkeltrue}
+\DeclareOption{druck}{\lm@drucktrue}
+\ProcessOptions\relax
+
+\RequirePackage[a4paper,margin=1.6cm,top=1.5cm,bottom=1.7cm]{geometry}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{tgheros}
+\RequirePackage{tgadventor}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{textcomp}
+\RequirePackage[table]{xcolor}
+\RequirePackage{array}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{calc,shapes.misc,fadings}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+\RequirePackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\linespread{1.1}
+
+% ---- Farben (hell / dunkel)
+\definecolor{lm-cyan}{HTML}{0891B2}
+\definecolor{lm-violett}{HTML}{7C3AED}
+\definecolor{lm-pink}{HTML}{E11D74}
+\definecolor{lm-gruen}{HTML}{059669}
+\definecolor{lm-orange}{HTML}{EA7317}
+\iflm@dunkel
+  \definecolor{lm-ink}{HTML}{E6EAF5}\definecolor{lm-slate}{HTML}{8D97B5}
+  \definecolor{lm-seite}{HTML}{0A0F1E}\definecolor{lm-block}{HTML}{111830}
+  \definecolor{lm-fond}{HTML}{18213D}\definecolor{lm-linie}{HTML}{2A3557}
+  \definecolor{lm-panel}{HTML}{060A16}\definecolor{lm-raster}{HTML}{1B2647}
+  \definecolor{lm-cyan}{HTML}{22D3EE}\definecolor{lm-violett}{HTML}{A78BFA}\definecolor{lm-pink}{HTML}{FB5C9B}
+\else
+  \definecolor{lm-ink}{HTML}{121726}\definecolor{lm-slate}{HTML}{5B6580}
+  \definecolor{lm-seite}{HTML}{EEF1F8}\definecolor{lm-block}{HTML}{FFFFFF}
+  \definecolor{lm-fond}{HTML}{F3F5FB}\definecolor{lm-linie}{HTML}{DCE1EE}
+  \definecolor{lm-panel}{HTML}{0C1122}\definecolor{lm-raster}{HTML}{E2E7F2}
+\fi
+\color{lm-ink}
+\tcbset{every box/.style={colupper=lm-ink,collower=lm-ink}}
+\newcommand{\lm@head}{\fontfamily{qag}\selectfont}
+\newcommand{\lm@mono}{\fontfamily{lmtt}\selectfont}
+\setlist{nosep,leftmargin=*,label={\color{lm-cyan}\lm@mono\small>}}
+
+% ---- Hintergrund ("Wallpaper"): Raster, Lichtflecken, Diagonalen
+\iflm@druck\else
+\AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+  \fill[lm-seite] (current page.south west) rectangle (current page.north east);
+  \draw[lm-raster,line width=0.25pt,step=6mm] (current page.south west) grid (current page.north east);
+  \fill[lm-violett,opacity=0.10] ([xshift=-2cm,yshift=-3cm]current page.north east) circle (5.5cm);
+  \fill[lm-cyan,opacity=0.09] ([xshift=3cm,yshift=4cm]current page.south west) circle (6.5cm);
+  \fill[lm-cyan,opacity=0.06] ([xshift=-4cm,yshift=7cm]current page.south east) circle (2.5cm);
+  \foreach \i in {0,0.35,0.7} {\draw[lm-violett,opacity=0.18,line width=0.6pt]
+     ([xshift=-7cm+\i cm]current page.north east) -- ([yshift=-7cm+\i cm]current page.north east);}
+  \draw[lm-cyan,opacity=0.35,line width=0.8pt] ([xshift=0.9cm,yshift=1.1cm]current page.south west) -- ++(1.2,0) -- ++(0.3,0.3);
+\end{tikzpicture}}}
+\fi
+
+% ---- Fußzeile
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{lm-slate}\lm@mono\scriptsize\MakeUppercase{\lm@fach}}
+\fancyfoot[R]{\color{lm-slate}\lm@mono\scriptsize P.\two@digits{\value{page}}}
+\def\lm@fach{}
+
+% \Kopf{Titel}{Fach}{Untertitel}
+\newcommand{\Kopf}[3]{\gdef\lm@fach{#2 // #1}\thispagestyle{fancy}%
+  \begin{tcolorbox}[enhanced,frame hidden,colback=lm-panel,arc=0pt,
+    left=18pt,right=18pt,top=16pt,bottom=14pt,before skip=0pt,after skip=10pt,
+    interior code={\fill[lm-panel] ([xshift=0pt]interior.south west) -- ([xshift=-14pt]interior.south east) -- ([yshift=14pt]interior.south east) -- (interior.north east) -- (interior.north west) -- cycle;},
+    underlay={\begin{scope}
+       \clip (frame.south west) -- ([xshift=-14pt]frame.south east) -- ([yshift=14pt]frame.south east) -- (frame.north east) -- (frame.north west) -- cycle;
+       \draw[white,opacity=0.06,step=5mm] (frame.south west) grid (frame.north east);
+       \fill[lm-violett,opacity=0.45] ([xshift=-1cm,yshift=0.6cm]frame.north east) circle (2.6cm);
+       \fill[lm-cyan,opacity=0.35] ([xshift=-3.2cm,yshift=-0.8cm]frame.south east) circle (1.9cm);
+     \end{scope}},
+    overlay={\shade[left color=lm-violett,right color=lm-cyan] (frame.south west) rectangle ([xshift=5cm,yshift=2.5pt]frame.south west);
+       \node[anchor=north east,text=lm-cyan,font=\lm@mono\scriptsize] at ([xshift=-14pt,yshift=-10pt]frame.north east) {SYS.LERN // v2};}]
+  {\color{lm-cyan}\lm@mono\footnotesize // \MakeUppercase{#2}}\par\vspace{3pt}
+  {\color{white}\lm@head\fontsize{26}{30}\selectfont\bfseries #1}\par\vspace{5pt}
+  {\color{white!65!lm-panel}\small #3}
+  \end{tcolorbox}}
+
+% ---- Abschnitt (nur Überschrift) und block (Überschrift + Inhaltsblock)
+\newcounter{lmabschnitt}
+\newcommand{\lm@titel}[2]{\stepcounter{lmabschnitt}\setcounter{lmschritt}{0}%
+  \noindent{\color{lm-cyan}\lm@mono\bfseries[\two@digits{\value{lmabschnitt}}]}\hspace{8pt}%
+  {\lm@head\Large\bfseries #2}%
+  \if\relax\detokenize{#1}\relax\else\hspace{9pt}{\color{lm-slate}\lm@mono\footnotesize #1}\fi\par\vspace{3pt}
+  \noindent\tikz{\shade[left color=lm-violett,right color=lm-cyan] (0,0) rectangle (3.2,1.4pt);
+                 \fill[lm-linie] (3.25,0) rectangle (\linewidth-0.4pt,0.6pt);}\par\vspace{5pt}}
+\newcommand{\Abschnitt}[2][]{\par\Needspace{10\baselineskip}\vspace{12pt}\lm@titel{#1}{#2}}
+% \begin{block}[Hinweis]{Titel} ... \end{block}
+\newtcolorbox{block}[2][]{enhanced,breakable,colback=lm-block,colframe=lm-linie,boxrule=0.6pt,arc=0pt,
+  left=14pt,right=14pt,top=12pt,bottom=12pt,before skip=10pt,after skip=10pt,before={\par\Needspace{14\baselineskip}},
+  drop fuzzy shadow={lm-panel!25},
+  overlay unbroken and first={\draw[lm-cyan,line width=1.6pt] ([xshift=-0.8pt,yshift=-16pt]frame.north west) -- ([xshift=-0.8pt,yshift=0.8pt]frame.north west) -- ++(16pt,0);
+     \draw[lm-violett,line width=1.6pt] ([xshift=0.8pt,yshift=16pt]frame.south east) -- ([xshift=0.8pt,yshift=-0.8pt]frame.south east) -- ++(-16pt,0);},
+  before upper={\lm@titel{#1}{#2}}}
+
+% ---- Boxen
+\tcbset{lm/base/.style={enhanced,arc=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt,
+  before skip=5pt,after skip=5pt}}
+\tcbset{lm/label/.style={before upper={{\color{#1}\lm@mono\footnotesize\bfseries\lm@lbl}\par\vspace{2pt}}}}
+\newcommand{\lm@hud}[1]{\draw[#1,line width=1pt] ([yshift=-7pt]frame.north west) -- (frame.north west) -- ++(7pt,0);
+   \draw[#1,line width=1pt] ([yshift=7pt]frame.south east) -- (frame.south east) -- ++(-7pt,0);}
+
+\newtcolorbox{karte}[1][]{lm/base,colback=lm-fond,colframe=lm-linie,boxrule=0.5pt,
+  overlay={\lm@hud{lm-cyan}},
+  before upper={\if\relax\detokenize{#1}\relax\else{\lm@head\bfseries #1}\par\vspace{3pt}\fi}}
+\newtcolorbox{merke}[1][Merke]{lm/base,colback=lm-violett!8!lm-block,frame hidden,
+  borderline west={2.5pt}{0pt}{lm-violett},
+  before upper={{\color{lm-violett}\lm@mono\footnotesize\bfseries > \MakeUppercase{#1}}\par\vspace{2pt}}}
+\newtcolorbox{falle}[1][Achtung]{lm/base,colback=lm-pink!7!lm-block,frame hidden,
+  borderline west={2.5pt}{0pt}{lm-pink},
+  before upper={{\color{lm-pink}\lm@mono\footnotesize\bfseries ! \MakeUppercase{#1}}\par\vspace{2pt}}}
+\newtcolorbox{definition}[1]{lm/base,colback=lm-block,colframe=lm-gruen!50,boxrule=0.6pt,
+  overlay={\lm@hud{lm-gruen}},
+  before upper={{\color{lm-gruen}\lm@mono\footnotesize\bfseries DEF ::}\hspace{6pt}{\lm@head\bfseries #1}\par\vspace{3pt}}}
+\newtcolorbox{beispiel}[1][Beispiel]{lm/base,colback=lm-block,colframe=lm-linie,boxrule=0.5pt,
+  before upper={{\color{lm-slate}\lm@mono\footnotesize\bfseries \# \MakeUppercase{#1}}\par\vspace{2pt}}}
+\newtcolorbox{extra}[1][Extra]{lm/base,colback=lm-fond,frame hidden,fontupper=\small,
+  before upper={{\color{lm-slate}\lm@mono\footnotesize\bfseries + \MakeUppercase{#1}}\par\vspace{2pt}}}
+\newcommand{\Formel}[1]{\begin{tcolorbox}[lm/base,colback=lm-panel,frame hidden,top=6pt,bottom=6pt,
+   overlay={\shade[left color=lm-violett,right color=lm-cyan] (frame.south west) rectangle ([yshift=1.5pt]frame.south east);}]
+   \centering\color{white}\mbox{$\displaystyle #1$}\end{tcolorbox}}
+
+% ---- Schritte: abgeschrägte Nummern an einer Verlaufslinie
+\newcounter{lmschritt}
+\newtcolorbox{schritt}[1][]{enhanced,frame hidden,opacityback=0,arc=0pt,
+  left=13mm,right=4pt,top=3pt,bottom=7pt,before skip=0pt,after skip=0pt,
+  code={\stepcounter{lmschritt}},
+  overlay={\shade[top color=lm-cyan,bottom color=lm-violett,opacity=0.5] ([xshift=5.2mm]frame.north west) rectangle ([xshift=5.8mm]frame.south west);
+    \node[chamfered rectangle,chamfered rectangle xsep=2pt,fill=lm-panel,draw=lm-cyan,line width=0.8pt,text=lm-cyan,
+      font=\lm@mono\bfseries\small,minimum size=6.6mm,inner sep=1pt]
+      at ([xshift=5.5mm,yshift=-6.5mm]frame.north west) {\two@digits{\value{lmschritt}}};},
+  before upper={\if\relax\detokenize{#1}\relax\else{\color{lm-violett}\lm@mono\footnotesize\bfseries\MakeUppercase{#1}}\par\vspace{1pt}\fi}}
+\newcommand{\SchritteNeu}{\setcounter{lmschritt}{0}}
+
+% ---- Lücke / Marker / Kacheln
+\newcommand{\luecke}[1]{\tcbox[on line,colback=lm-cyan!10!lm-block,colframe=lm-cyan,boxrule=0.6pt,arc=0pt,
+  left=3pt,right=3pt,top=0.5pt,bottom=0.5pt]{\color{lm-cyan!70!lm-ink}\lm@mono\scriptsize\bfseries[#1]}}
+\newcommand{\marke}[1]{\textbf{\color{lm-violett}#1}}
+\newcommand{\hinweis}[1]{{\color{lm-slate}\small #1}}
+\newcommand{\kachel}[3][0.19\linewidth]{\tcbox[enhanced,colback=lm-block,colframe=lm-linie,boxrule=0.5pt,arc=0pt,
+  left=3pt,right=3pt,top=4pt,bottom=4pt,nobeforeafter,overlay={\lm@hud{lm-cyan}}]%
+  {\parbox[c][10mm][c]{#1}{\centering{\color{lm-cyan}\lm@mono\scriptsize\bfseries #2}\\[2pt]#3}}}
+
+% ---- Tabellen
+\newenvironment{tabelle}[1]{\par\smallskip\renewcommand{\arraystretch}{1.45}%
+  \rowcolors{2}{lm-fond}{lm-block}\arrayrulecolor{lm-linie}\begin{tabular}{#1}}{\end{tabular}\par\smallskip}
+\newcommand{\tkopf}{\rowcolor{lm-panel}}
+\newcommand{\tk}[1]{{\color{lm-cyan}\lm@mono\bfseries #1}}
+\endinput

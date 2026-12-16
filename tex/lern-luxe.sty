@@ -1,0 +1,158 @@
+% lern-luxe.sty -- Lernvorlage "Luxe" (pdflatex)
+% Anthrazit/Gold auf schwarzem Marmor.
+% Gleiche Befehle wie lern-modern.sty / lern-cozy.sty. Option [druck]: ohne Hintergrund.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-luxe}[2026/12/14 Lernvorlage luxe]
+\newif\iflx@dunkel \newif\iflx@druck
+\lx@dunkeltrue   % nur noch dunkel
+\DeclareOption{dunkel}{\lx@dunkeltrue}
+\DeclareOption{druck}{\lx@drucktrue}
+\ProcessOptions\relax
+
+\RequirePackage[a4paper,margin=1.8cm,top=1.7cm,bottom=2.5cm,footskip=0.95cm]{geometry}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{graphicx}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{textcomp}
+\RequirePackage[letterspace=180]{microtype}
+\RequirePackage[table]{xcolor}
+\RequirePackage{array}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{calc}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+\RequirePackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\linespread{1.13}
+
+% ---- Farben (aus park.css, html[data-theme="luxe"])
+\iflx@dunkel
+  \definecolor{lx-seite}{HTML}{0F1115}\definecolor{lx-himmel}{HTML}{141821}
+  \definecolor{lx-block}{HTML}{161A21}\definecolor{lx-fond}{HTML}{1C212B}
+  \definecolor{lx-text}{HTML}{EFE9DC}\definecolor{lx-grau}{HTML}{9A9384}
+  \definecolor{lx-gold}{HTML}{C9A96E}\definecolor{lx-aufgold}{HTML}{14110B}
+  \definecolor{lx-rot}{HTML}{D9826F}\definecolor{lx-gruen}{HTML}{8FBF9A}\definecolor{lx-blau}{HTML}{8E9BBF}
+\else
+  \definecolor{lx-seite}{HTML}{F7F3EA}\definecolor{lx-himmel}{HTML}{EFE7D6}
+  \definecolor{lx-block}{HTML}{FFFDF8}\definecolor{lx-fond}{HTML}{F8F3E8}
+  \definecolor{lx-text}{HTML}{1C1A16}\definecolor{lx-grau}{HTML}{7A7265}
+  \definecolor{lx-gold}{HTML}{8C6D32}\definecolor{lx-aufgold}{HTML}{FFFDF8}
+  \definecolor{lx-rot}{HTML}{A9503B}\definecolor{lx-gruen}{HTML}{4E7F5A}\definecolor{lx-blau}{HTML}{56658E}
+\fi
+\colorlet{lx-linie}{lx-gold!32!lx-block}
+\color{lx-text}
+\tcbset{every box/.style={colupper=lx-text,collower=lx-text}}
+
+% ---- Schriften: Überschriften in Palatino (statt Cormorant Garamond), gesperrt; Text in Helvetica
+\newcommand{\lx@serif}{\fontfamily{qpl}\selectfont}
+\newcommand{\lx@sperr}[1]{\textls[220]{\MakeUppercase{#1}}}
+\newcommand{\lx@label}[2]{{\color{#1}\lx@serif\scriptsize\bfseries\lx@sperr{#2}}}
+\setlist{nosep,leftmargin=*,label={\color{lx-gold}\rule[0.45ex]{0.55em}{0.5pt}}}
+
+% ---- Hintergrund: goldener Doppelrahmen, feine Nadelstreifen, sanfter Verlauf
+\iflx@druck\else
+\AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south west,inner sep=0] at (current page.south west)
+    {\includegraphics[width=\paperwidth,height=\paperheight]{lern-luxe-marmor.jpg}};
+  \fill[black,opacity=0.70] (current page.south west) rectangle (current page.north east);
+  \fill[lx-gold,opacity=0.03] ([xshift=-3cm,yshift=1cm]current page.north east) circle (9cm);
+  \draw[lx-gold,opacity=0.32,line width=0.5pt]
+    ([xshift=0.75cm,yshift=0.75cm]current page.south west) rectangle ([xshift=-0.75cm,yshift=-0.75cm]current page.north east);
+  \draw[lx-gold,opacity=0.18,line width=0.3pt]
+    ([xshift=0.9cm,yshift=0.9cm]current page.south west) rectangle ([xshift=-0.9cm,yshift=-0.9cm]current page.north east);
+  \foreach \a/\b in {south west/{0.75cm,0.75cm},south east/{-0.75cm,0.75cm},north west/{0.75cm,-0.75cm},north east/{-0.75cm,-0.75cm}} {
+    \fill[lx-gold,opacity=0.45] ([shift={(\b)}]current page.\a) +(0,2.4pt) -- +(2.4pt,0) -- +(0,-2.4pt) -- +(-2.4pt,0) -- cycle;}
+\end{tikzpicture}}}
+\fi
+
+% ---- Fußzeile
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\lx@label{lx-grau}{\lx@fach}\hspace{10pt}{\color{lx-gold}\lx@serif\small\thepage}}
+\def\lx@fach{}
+
+% ---- Zierlinie mit Raute
+\newcommand{\lx@zier}[1]{\tikz[baseline=-0.6ex]{\draw[lx-gold,line width=0.5pt] (-#1,0) -- (-4pt,0); \draw[lx-gold,line width=0.5pt] (4pt,0) -- (#1,0);
+  \fill[lx-gold] (0,2.2pt) -- (2.2pt,0) -- (0,-2.2pt) -- (-2.2pt,0) -- cycle;}}
+
+% \Kopf{Titel}{Fach}{Untertitel}
+\newcommand{\Kopf}[3]{\gdef\lx@fach{#2 · #1}\thispagestyle{fancy}%
+  \begin{center}
+  {\color{lx-gold}\lx@serif\small\bfseries\textls[400]{\MakeUppercase{#2}}}\par\vspace{6pt}
+  {\color{lx-text}\lx@serif\fontsize{25}{30}\selectfont\textls[300]{\MakeUppercase{#1}}}\par\vspace{7pt}
+  \lx@zier{3.2cm}\par\vspace{6pt}
+  {\color{lx-grau}\small #3}
+  \end{center}\vspace{4pt}}
+
+% ---- Abschnitt (nur Überschrift) und block
+\newcounter{lxabschnitt}
+\newcommand{\lx@titel}[2]{\stepcounter{lxabschnitt}\setcounter{lxschritt}{0}%
+  \noindent{\color{lx-gold}\lx@serif\bfseries\Roman{lxabschnitt}}\hspace{10pt}%
+  {\color{lx-text}\lx@serif\large\bfseries\lx@sperr{#2}}%
+  \if\relax\detokenize{#1}\relax\else\hspace{10pt}{\color{lx-grau}\small\itshape #1}\fi\par\vspace{4pt}
+  \noindent\tikz{\shade[left color=lx-gold,right color=lx-block] (0,0) rectangle (\linewidth,0.6pt);}\par\vspace{6pt}}
+\newcommand{\Abschnitt}[2][]{\par\Needspace{10\baselineskip}\vspace{12pt}\lx@titel{#1}{#2}}
+\newtcolorbox{block}[2][]{enhanced,breakable,colback=lx-block,colframe=lx-linie,boxrule=0.6pt,arc=2pt,
+  left=16pt,right=16pt,top=14pt,bottom=14pt,before skip=11pt,after skip=11pt,
+  before={\par\Needspace{14\baselineskip}},
+  drop fuzzy shadow={black!\iflx@dunkel 60\else 14\fi},
+  overlay unbroken and first={\draw[lx-gold,opacity=0.5,line width=0.4pt]
+     ([xshift=3pt,yshift=-3pt]frame.north west) -- ([xshift=-3pt,yshift=-3pt]frame.north east);},
+  before upper={\lx@titel{#1}{#2}}}
+
+% ---- Boxen
+\tcbset{lx/base/.style={enhanced,arc=2pt,left=11pt,right=11pt,top=8pt,bottom=8pt,before skip=6pt,after skip=6pt}}
+\newtcolorbox{karte}[1][]{lx/base,colback=lx-fond,colframe=lx-linie,boxrule=0.5pt,
+  before upper={\if\relax\detokenize{#1}\relax\else{\lx@serif\bfseries #1}\par\vspace{3pt}\fi}}
+\newtcolorbox{merke}[1][Merke]{lx/base,colback=lx-gold!10!lx-block,frame hidden,
+  borderline west={1.6pt}{0pt}{lx-gold},
+  before upper={\lx@label{lx-gold}{#1}\par\vspace{3pt}}}
+\newtcolorbox{falle}[1][Achtung]{lx/base,colback=lx-rot!8!lx-block,frame hidden,
+  borderline west={1.6pt}{0pt}{lx-rot},
+  before upper={\lx@label{lx-rot}{#1}\par\vspace{3pt}}}
+\newtcolorbox{definition}[1]{lx/base,colback=lx-block,frame hidden,arc=0pt,
+  borderline north={0.5pt}{0pt}{lx-gold},borderline south={0.5pt}{0pt}{lx-gold},
+  before upper={\lx@label{lx-gold}{Definition}\hspace{8pt}{\lx@serif\bfseries #1}\par\vspace{3pt}}}
+\newtcolorbox{beispiel}[1][Beispiel]{lx/base,colback=lx-blau!7!lx-block,frame hidden,
+  borderline west={1.6pt}{0pt}{lx-blau},
+  before upper={\lx@label{lx-blau}{#1}\par\vspace{3pt}}}
+\newtcolorbox{extra}[1][Am Rande]{lx/base,colback=lx-fond,frame hidden,fontupper=\small,
+  before upper={\lx@label{lx-grau}{#1}\par\vspace{2pt}}}
+\newcommand{\Formel}[1]{\begin{tcolorbox}[lx/base,colback=lx-block,frame hidden,arc=0pt,top=6pt,bottom=6pt,
+   borderline north={0.4pt}{0pt}{lx-gold},borderline south={0.4pt}{0pt}{lx-gold},
+   borderline north={0.4pt}{2pt}{lx-gold!50!lx-block},borderline south={0.4pt}{2pt}{lx-gold!50!lx-block}]
+   \centering\mbox{$\displaystyle #1$}\end{tcolorbox}}
+
+% ---- Schritte: goldgerahmte Ziffern an einer Haarlinie
+\newcounter{lxschritt}
+\newtcolorbox{schritt}[1][]{enhanced,frame hidden,opacityback=0,arc=0pt,
+  left=13mm,right=4pt,top=3pt,bottom=8pt,before skip=0pt,after skip=0pt,
+  code={\stepcounter{lxschritt}},
+  overlay={\draw[lx-linie,line width=0.6pt] ([xshift=5.5mm,yshift=-10mm]frame.north west) -- ([xshift=5.5mm]frame.south west);
+    \node[draw=lx-gold,line width=0.6pt,rounded corners=1.5pt,fill=lx-block,text=lx-gold,
+      font=\fontfamily{qpl}\selectfont\bfseries,minimum size=6.4mm,inner sep=0]
+      at ([xshift=5.5mm,yshift=-6.5mm]frame.north west) {\thelxschritt};},
+  before upper={\if\relax\detokenize{#1}\relax\else\lx@label{lx-gold}{#1}\par\vspace{2pt}\fi}}
+\newcommand{\SchritteNeu}{\setcounter{lxschritt}{0}}
+
+% ---- Lücke / Marker / Kacheln
+\newcommand{\luecke}[1]{\tcbox[on line,colback=lx-block,colframe=lx-gold,boxrule=0.5pt,arc=1pt,
+  left=3.5pt,right=3.5pt,top=0.2pt,bottom=0.2pt]{\color{lx-gold}\fontfamily{qpl}\selectfont\footnotesize\bfseries #1}}
+\newcommand{\marke}[1]{\textbf{\color{lx-gold}#1}}
+\newcommand{\hinweis}[1]{{\color{lx-grau}\small\itshape #1}}
+\newcommand{\kachel}[3][0.19\linewidth]{\tcbox[enhanced,colback=lx-block,colframe=lx-linie,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=6pt,bottom=4pt,nobeforeafter,
+  overlay={\fill[lx-gold] ([xshift=-6mm]frame.north) rectangle ([xshift=6mm,yshift=-1.4pt]frame.north);}]%
+  {\parbox[c][10mm][c]{#1}{\centering\lx@label{lx-gold}{#2}\\[3pt]#3}}}
+
+% ---- Tabellen
+\newenvironment{tabelle}[1]{\par\smallskip\renewcommand{\arraystretch}{1.5}%
+  \rowcolors{2}{lx-fond}{lx-block}\arrayrulecolor{lx-linie}\begin{tabular}{#1}}{\end{tabular}\par\smallskip}
+\newcommand{\tkopf}{\rowcolor{lx-gold}}
+\newcommand{\tk}[1]{{\color{lx-aufgold}\lx@serif\bfseries #1}}
+\endinput

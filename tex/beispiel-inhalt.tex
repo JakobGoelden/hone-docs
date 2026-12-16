@@ -1,0 +1,87 @@
+\Kopf{Pumping Lemma}{Theo3}{Alle Bausteine der Vorlage an einem Beispiel}
+
+\begin{block}[„Formulieren Sie das Pumping Lemma“]{Der Satz}
+
+\begin{karte}[Der Satz als Text]
+Sei $L$ eine \marke{reguläre} Sprache. Dann gibt es eine natürliche Zahl $n>0$, so dass sich jedes Wort $s\in L$ mit $|s|\ge n$ so in $u$, $v$, $w$ zerlegen lässt, dass gilt:
+\par\vspace{6pt}
+\kachel{PL1}{$s=uvw$}\hfill\kachel{PL2}{$v\neq\lambda$}\hfill\kachel{PL3}{$|uv|\le n$}\hfill\kachel{PL4}{$\forall h: uv^hw\in L$}
+\end{karte}
+
+\begin{definition}{Reguläre Sprache}
+Eine Sprache $L\subseteq\Sigma^*$ heißt regulär, wenn es einen regulären Ausdruck $r$ mit $L=L(r)$ gibt.
+\end{definition}
+\end{block}
+
+\begin{block}[„Zeigen Sie, dass $L$ nicht regulär ist“]{Der Beweistext}
+
+\begin{schritt}[Annahme]
+Der Beweis erfolgt durch Widerspruch. Wir nehmen an, dass $L$ regulär ist.
+\end{schritt}
+\begin{schritt}[Wort wählen]
+Wir definieren $s:=$ \luecke{1}. Es gilt $s\in L$, da \luecke{2}, und $|s|\ge n$.
+\end{schritt}
+\begin{schritt}[Pumpen]
+Setzen wir $h:=$ \luecke{3} ein, so müsste $uv^hw\in L$ gelten.
+\end{schritt}
+\begin{schritt}[Schluss]
+Dieser Widerspruch zeigt, dass $L$ nicht regulär sein kann.
+\end{schritt}
+
+\begin{merke}
+Gegner wählt $n$, ich wähle $s$, Gegner wählt $u,v,w$, ich wähle $h$.
+\end{merke}
+\end{block}
+
+\begin{block}{Der Mathe-Teil}
+
+\begin{tabelle}{@{}c>{\raggedright}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\tkopf & \tk{$\{a^kb^k\}$} & \tk{Quadratzahlen}\\
+\luecke{1} & $a^nb^n$ & $a^{n^2}$\\
+\luecke{2} & Anzahl $a$ = Anzahl $b$ & $n^2$ ist Quadratzahl\\
+\luecke{3} & $0$ & $2$\\
+\end{tabelle}
+
+\Formel{n^2 < n^2+k \le n^2+n < (n+1)^2}
+
+\begin{beispiel}
+$L=\{a^kb^k\}$, $s=a^nb^n$, $h=0$: $uw=a^{n-k}b^n\notin L$.
+\end{beispiel}
+
+\begin{falle}
+\begin{itemize}
+  \item $n$ nicht festlegen („sei $n=3$“).
+  \item $u,v,w$ nicht selbst wählen.
+\end{itemize}
+\end{falle}
+
+\begin{extra}
+$n$ ist die Anzahl der Zustände eines DFA für $L$ (Schubfachprinzip). \hinweis{Nur falls gefragt.}
+\end{extra}
+\end{block}
+
+
+\begin{block}[Hintergrund, nur falls Zeit ist]{Warum das funktioniert}
+Ein DFA für $L$ hat nur endlich viele Zustände, sagen wir $n$. Liest er ein Wort mit mindestens $n$ Zeichen, besucht er $n+1$ Zustände, also mindestens einen doppelt. Das Stück zwischen den beiden Besuchen ist eine Schleife: Man kann sie weglassen oder beliebig oft wiederholen, ohne dass sich am Ergebnis etwas ändert. Genau diese Schleife ist $v$.
+
+\begin{enumerate}
+  \item Der Automat liest $u$ und landet im Zustand $q$.
+  \item Er liest $v$ und kommt wieder bei $q$ an (Schleife).
+  \item Er liest $w$ und endet in einem Endzustand.
+\end{enumerate}
+
+\begin{merke}[Kurz]
+\begin{itemize}
+  \item Endlich viele Zustände $\Rightarrow$ lange Wörter haben eine Schleife.
+  \item Schleife pumpen ändert nichts am Akzeptieren.
+\end{itemize}
+\end{merke}
+\end{block}
+
+\Abschnitt[ohne Block, nur Überschrift]{Checkliste vor der Abgabe}
+\begin{itemize}
+  \item Annahme „$L$ ist regulär“ hingeschrieben?
+  \item $s$ hängt von $n$ ab und liegt in $L$?
+  \item Alle Zerlegungen $u,v,w$ abgedeckt, nicht nur eine? \hinweis{(häufigster Punktabzug)}
+  \item Widerspruch und Schlusssatz?
+\end{itemize}

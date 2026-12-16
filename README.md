@@ -1,0 +1,46 @@
+# lerndokument-skill
+
+Ruhige LaTeX-Vorlagen für Lernzettel und ein [Claude Code](https://claude.com/claude-code)-Skill, der sie automatisch benutzt.
+*Calm LaTeX templates for study notes, plus a Claude Code skill that uses them (German UI).*
+
+- **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
+- **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
+- **Sieben Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich. Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
+
+Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Grafiktypen).
+
+## Installation
+```bash
+git clone https://github.com/JakobGoelden/lerndokument-skill.git
+cd lerndokument-skill && ./install.sh
+```
+`install.sh` verlinkt `tex/` ins TEXMFHOME und `skill/lerndokument` nach `~/.claude/skills/` (vorhandenes wird vorher gesichert; Ziele über `TEXZIEL`/`SKILLZIEL` änderbar).
+Braucht pdflatex mit TikZ, `mathpazo`/Helvetica (z. B. `texlive-latex-extra texlive-pictures texlive-fonts-recommended`). lualatex wird nicht unterstützt.
+
+## Benutzen
+```latex
+\documentclass{article}
+\usepackage[druck]{lern-luxe}\usepackage{lern-schlicht}\usepackage{lern-grafik}
+\begin{document}
+\Kopf{Titel}{Fach}{Untertitel}
+\begin{block}{Erster Abschnitt}
+\Prozess[hervor=2]{Auftrag//, Audit/vor Ort/{Interviews, Stichproben}, Zertifikat/3 Jahre/}
+\end{block}
+\end{document}
+```
+Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `tex/beispiel-*.tex`; Startdatei `tex/neues-dokument.tex`.
+
+| Grafik | Befehl |
+| --- | --- |
+| Kreislauf | `\Kreislauf{Nabe}{Titel/Untertitel, …}` |
+| Pyramide / Schichten | `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`, `form=balken` |
+| Prozess | `\Prozess[hervor=n]{Titel/Untertitel/{Punkte}, …}` |
+| Mindmap | `\Mindmap{Zentrum}{Titel/Kopf/{Punkte}, …}` |
+| Prüfschema | `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` |
+| Zeitstrahl | `\Zeitstrahl[hervor=n]{Datum/Titel/{Punkte}, …}` |
+| Vergleich | `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Werte}, …}`, `form=gegenueber` |
+
+Felder trennt `/`, Listen `,`: ein Wert mit Komma kommt in `{…}`.
+
+## Lizenz
+GPL-3.0-or-later (Copyleft), siehe [LICENSE](LICENSE): Änderungen an Vorlagen und Skill bleiben offen. Dokumente, die du damit baust, gehören dir und fallen nicht unter die Lizenz.

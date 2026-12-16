@@ -1,0 +1,141 @@
+% lern-cozy.sty -- Lernvorlage "Gemütlich lernen" (pdflatex)
+% Gleiche Befehle wie lern-modern.sty. Option [druck]: weißes Papier statt Creme.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-cozy}[2026/12/14 Lernvorlage gemuetlich]
+\newif\iflc@druck
+\DeclareOption{druck}{\lc@drucktrue}
+\ProcessOptions\relax
+
+\RequirePackage[a4paper,margin=1.9cm,top=1.6cm,bottom=1.8cm]{geometry}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{mathpazo}
+\RequirePackage{tgpagella}
+\RequirePackage{textcomp}
+\RequirePackage{pifont}
+\RequirePackage[table]{xcolor}
+\RequirePackage{array}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{calc}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+\RequirePackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+
+% ---- Farben
+\definecolor{lc-papier}{HTML}{FBF6EC}
+\definecolor{lc-karte}{HTML}{FFFDF8}
+\definecolor{lc-ink}{HTML}{3D3128}
+\definecolor{lc-braun}{HTML}{7A5C48}
+\definecolor{lc-terra}{HTML}{C0603F}
+\definecolor{lc-salbei}{HTML}{6E8F6B}
+\definecolor{lc-senf}{HTML}{D9A441}
+\definecolor{lc-blau}{HTML}{5D7B93}
+\definecolor{lc-linie}{HTML}{E6DCCB}
+% ---- Hintergrund: warmes Papier, weiche Farbflächen, feines Punktraster
+\iflc@druck\else
+\AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+  \fill[lc-papier] (current page.south west) rectangle (current page.north east);
+  \foreach \x in {0.5,1.1,...,21} {\foreach \y in {0.5,1.1,...,30} {\fill[lc-braun,opacity=0.10] ([xshift=\x cm,yshift=\y cm]current page.south west) circle (0.35pt);}}
+  \fill[lc-salbei,opacity=0.13] ([xshift=1.5cm,yshift=-2cm]current page.north east) ellipse (6cm and 4.2cm);
+  \fill[lc-senf,opacity=0.12] ([xshift=-0.5cm,yshift=-0.2cm]current page.north east) circle (2.6cm);
+  \fill[lc-terra,opacity=0.08] ([xshift=-1.5cm,yshift=3cm]current page.south west) ellipse (5.5cm and 6.5cm);
+  \fill[lc-salbei,opacity=0.10] ([xshift=2.5cm,yshift=1.2cm]current page.south west) circle (2.2cm);
+\end{tikzpicture}}}
+\fi
+\color{lc-ink}
+\setlist{nosep,leftmargin=*,label={\color{lc-terra}\textendash}}
+
+% ---- Fußzeile
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{lc-braun}\footnotesize\scshape\lc@fach}
+\fancyfoot[R]{\color{lc-braun}\footnotesize\thepage}
+\def\lc@fach{}
+
+% \Kopf{Titel}{Fach}{Untertitel}
+\newcommand{\Kopf}[3]{\gdef\lc@fach{#2 \textperiodcentered{} #1}\thispagestyle{fancy}%
+  {\color{lc-terra}\small\scshape #2}\par\vspace{1pt}
+  {\fontsize{26}{30}\selectfont\bfseries #1}\par\vspace{3pt}
+  {\color{lc-braun}\itshape #3}\par\vspace{6pt}
+  \noindent\tikz{\draw[lc-ink,line width=1.2pt] (0,0) -- (\linewidth,0); \draw[lc-ink,line width=0.4pt] (0,-2.6pt) -- (\linewidth,-2.6pt);}\par\vspace{6pt}}
+
+% \Abschnitt[Hinweis]{Titel}
+\newcounter{lcabschnitt}
+\newcommand{\Abschnitt}[2][]{\par\Needspace{10\baselineskip}\vspace{13pt}\stepcounter{lcabschnitt}\setcounter{lcschritt}{0}%
+  \noindent{\color{lc-terra}\large\scshape\roman{lcabschnitt}.}\hspace{8pt}{\Large\bfseries #2}%
+  \if\relax\detokenize{#1}\relax\else\hspace{9pt}{\color{lc-braun}\small\itshape #1}\fi\par\vspace{2pt}
+  {\color{lc-linie}\rule{\linewidth}{0.7pt}}\par\vspace{5pt}}
+
+% block[Hinweis]{Titel}: Abschnitt als Inhaltsblock
+\newcommand{\lc@titel}[2]{\stepcounter{lcabschnitt}\setcounter{lcschritt}{0}%
+  \noindent{\color{lc-terra}\large\scshape\roman{lcabschnitt}.}\hspace{8pt}{\Large\bfseries #2}%
+  \if\relax\detokenize{#1}\relax\else\hspace{9pt}{\color{lc-braun}\small\itshape #1}\fi\par\vspace{2pt}
+  {\color{lc-linie}\rule{\linewidth}{0.7pt}}\par\vspace{5pt}}
+\newtcolorbox{block}[2][]{enhanced,breakable,colback=lc-karte,colframe=lc-linie,boxrule=0.5pt,arc=3pt,
+  left=16pt,right=16pt,top=13pt,bottom=13pt,before skip=11pt,after skip=11pt,
+  before={\par\Needspace{14\baselineskip}},
+  drop fuzzy shadow={lc-braun!28},
+  overlay unbroken and first={\fill[lc-terra] ([xshift=16pt]frame.north west) rectangle ([xshift=46pt,yshift=-2.2pt]frame.north west);},
+  before upper={\lc@titel{#1}{#2}}}
+
+% ---- Boxen
+\tcbset{lc/base/.style={enhanced,arc=2pt,left=12pt,right=12pt,top=8pt,bottom=8pt,
+  before skip=7pt,after skip=7pt}}
+\newtcolorbox{karte}[1][]{lc/base,colback=lc-karte,colframe=lc-linie,boxrule=0.6pt,
+  before upper={\if\relax\detokenize{#1}\relax\else{\bfseries #1}\par\vspace{3pt}\fi}}
+
+\newtcolorbox{merke}[1][Merke]{lc/base,colback=lc-senf!14,frame hidden,
+  borderline west={2.5pt}{0pt}{lc-senf},
+  before upper={{\color{lc-braun}\small\scshape #1}\par\vspace{2pt}}}
+
+\newtcolorbox{falle}[1][Achtung]{lc/base,colback=lc-terra!7,frame hidden,
+  borderline west={2.5pt}{0pt}{lc-terra},
+  before upper={{\color{lc-terra}\small\scshape #1}\par\vspace{2pt}}}
+
+% Definition: Karte mit Randlinie
+\newtcolorbox{definition}[1]{lc/base,colback=lc-karte,colframe=lc-linie,boxrule=0.6pt,left=20pt,
+  underlay={\draw[lc-terra!55,line width=0.8pt] ([xshift=11pt]interior.north west) -- ([xshift=11pt]interior.south west);},
+  before upper={{\color{lc-salbei}\small\scshape Definition}\quad{\bfseries #1}\par\vspace{3pt}}}
+
+\newtcolorbox{beispiel}[1][Beispiel]{lc/base,colback=lc-blau!6,frame hidden,
+  borderline west={2pt}{0pt}{lc-blau!70},
+  before upper={{\color{lc-blau}\small\scshape #1}\par\vspace{2pt}}}
+
+\newtcolorbox{extra}[1][Am Rande]{lc/base,colback=lc-papier,colframe=lc-linie,boxrule=0.5pt,
+  fontupper=\small,
+  before upper={{\color{lc-braun}\small\scshape #1}\par\vspace{2pt}}}
+
+\newcommand{\Formel}[1]{\begin{tcolorbox}[lc/base,colback=lc-karte,colframe=lc-senf!70,boxrule=0.6pt,top=5pt,bottom=5pt]\centering\mbox{$\displaystyle #1$}\end{tcolorbox}}
+
+% ---- Schritte: Stempel-Nummern mit gepunkteter Verbindung
+\newcounter{lcschritt}
+\newtcolorbox{schritt}[1][]{enhanced,frame hidden,colback=lc-papier,opacityback=0,arc=0pt,
+  left=14mm,right=4pt,top=3pt,bottom=8pt,before skip=0pt,after skip=0pt,
+  code={\stepcounter{lcschritt}},
+  overlay={\draw[lc-linie,line width=1pt]
+       ([xshift=6mm,yshift=-11mm]frame.north west) -- ([xshift=6mm]frame.south west);
+    \node[circle,draw=lc-salbei,line width=1.1pt,fill=lc-karte,text=lc-salbei,font=\bfseries\small,
+       minimum size=7.4mm,inner sep=0] at ([xshift=6mm,yshift=-7mm]frame.north west) {\thelcschritt};},
+  before upper={\if\relax\detokenize{#1}\relax\else{\color{lc-terra}\small\scshape #1}\par\vspace{1pt}\fi}}
+\newcommand{\SchritteNeu}{\setcounter{lcschritt}{0}}
+
+% ---- Lücke / Marker / Kacheln
+\newcommand{\luecke}[1]{\tcbox[on line,colback=lc-senf!18,colframe=lc-senf!80!lc-braun,boxrule=0.5pt,arc=1.5pt,
+  left=3.5pt,right=3.5pt,top=0.3pt,bottom=0.3pt]{\color{lc-braun}\scriptsize\bfseries #1}}
+\newcommand{\marke}[1]{\textbf{\color{lc-terra}#1}}
+\newcommand{\hinweis}[1]{{\color{lc-braun}\small\itshape #1}}
+\newcommand{\kachel}[3][0.19\linewidth]{\tcbox[enhanced,colback=lc-karte,colframe=lc-linie,boxrule=0.6pt,arc=2pt,
+  left=4pt,right=4pt,top=5pt,bottom=4pt,nobeforeafter]%
+  {\parbox[c][10mm][c]{#1}{\centering{\color{lc-terra}\footnotesize\scshape #2}\\[2pt]#3}}}
+
+% ---- Tabellen
+\newenvironment{tabelle}[1]{\par\smallskip\renewcommand{\arraystretch}{1.5}%
+  \rowcolors{2}{lc-senf!9}{lc-karte}\arrayrulecolor{lc-linie}\begin{tabular}{#1}}{\end{tabular}\par\smallskip}
+\newcommand{\tkopf}{\rowcolor{lc-salbei!25}}
+\newcommand{\tk}[1]{{\bfseries #1}}
+\endinput

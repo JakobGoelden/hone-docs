@@ -1,0 +1,43 @@
+---
+name: lerndokument
+description: Use whenever you make or restyle a study PDF (summary, Zusammenfassung, handout, Lernzettel, exam cheat sheet / Hilfsblatt). Builds it with the lern-* LaTeX styles and the fixed graphic types of lern-grafik instead of an ad-hoc preamble or hand-made TikZ.
+---
+
+# Lerndokumente mit den lern-Vorlagen
+
+Jedes neue oder umgebaute Lern-PDF nutzt die Vorlagen aus diesem Repo, nie eine eigene Präambel.
+Installiert mit `install.sh`: `tex/` liegt dann im TEXMFHOME (`\usepackage{lern-…}` geht überall). Befehlsliste: `README.md` im Repo.
+
+## Welcher Stil? Fragen
+Vor jedem neuen Lern-PDF (nicht bei Änderungen an einem bestehenden) den Nutzer fragen (Popup, falls vorhanden), passendster zuerst:
+- **Modern** (Collegeblock bei Nacht, Helvetica): `\usepackage[druck]{lern-modern}\usepackage{lern-schlicht}`; hell zum Drucken: `[hell]{lern-schlicht}`
+- **Luxe** (Nachtblau mit Messing, Palatino): `\usepackage[druck]{lern-luxe}\usepackage{lern-schlicht}`
+- **Cozy** (Cremepapier im Lampenlicht, Palatino): `\usepackage[druck]{lern-cozy}\usepackage{lern-schlicht}`
+- **Cheatsheet** (dicht, 2 Seiten, kein Titel, für Klausur-Hilfsblätter): `\usepackage{lern-cheatsheet}`
+Merkt sich der Nutzer einen Lieblingsstil (Memory, CLAUDE.md), den nehmen.
+
+## Gestaltung (Alignment zuerst)
+- Eine Randachse: Abschnitts-/Schrittnummern und Etiketten (Merke, Achtung, Definition …) hängen links in der Randspalte, enden 3,5 mm vor der Textkante, auf der Grundlinie der ersten Zeile. Text hat genau eine linke Kante. Nach jedem Bau hineinzoomen (`pdftoppm -r 160`) und prüfen.
+- Etiketten kurz. Satzspiegel 14,5 cm; für Grafiken bis 17 cm `[breit]`.
+- Wenig Fließtext, ein Schritt pro Zeile, Formeln statt Prosa, Beispiele nur wenn nötig.
+
+## Grafiken: immer `lern-grafik` (ohne Nachfrage)
+Jedes Lern-PDF lädt nach `lern-schlicht` auch `\usepackage{lern-grafik}` und nutzt die festen Typen, statt TikZ neu zu bauen (einheitlich, spart Tokens). Optionen stehen oben in `tex/lern-grafik.sty`.
+- Kreislauf (Zyklen, PDCA, NIST CSF): `\Kreislauf{Nabe}{Titel/Untertitel, …}`
+- Stufen/Hierarchie (Risikoklassen): `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`; Schichten (Zero Trust, OSI): `form=balken`
+- Ablauf/Schritte: `\Prozess[hervor=<Nr.>]{Titel/Untertitel/{Punkt, Punkt}, …}` (bricht nach 6 um, Schrift nie kleiner als footnotesize)
+- Begriff mit Teilen: `\Mindmap{Zentrum}{Titel/Kopf/{Punkte}, …}`
+- Ja/Nein-Prüfung: `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` (Ton warn|akzent|leer)
+- Fristen/Daten: `\Zeitstrahl[hervor=<Nr.>]{Datum/Titel/{Punkte}, …}` (Linie in der Mitte, Einträge abwechselnd links/rechts; `form=senkrecht` = Daten an der Randachse)
+- Gegenüberstellung: `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Wert, Wert}, …}`; genau zwei Seiten: `form=gegenueber`
+- **Stichpunkte immer mitdenken:** Jeder Kasten = Überschrift im Kasten, darunter optional Stichpunkte im gestrichelten Rahmen (Style `lg punkte`). Normen und Kürzel, die man nicht auswendig weiß („Anhang III“), in Stichpunkten auflösen. Abstände wachsen mit dem Text.
+- Syntax: Felder trennt `/`, Listen `,`. Ein Wert mit Komma kommt in `{…}`, im Text nie `/` (`+` oder „oder“ nehmen).
+- Passt kein Typ: einen neuen nach demselben Muster in `lern-grafik.sty` ergänzen (nur ls-* Farben, Stichpunkte mit `lg punkte`, Abstände messen statt schätzen), 2–3 Varianten als Bild zeigen und wählen lassen.
+
+## Aufbau
+`\Kopf{Titel}{Fach}{Untertitel}`, je Thema `\begin{block}[Hinweis]{Titel} … \end{block}`; darin `karte`, `definition{Begriff}`, `merke`, `falle`, `beispiel`, `extra`, `schritt[Label]`, `\Formel{}`, `\luecke{n}`, `\kachel{Label}{Inhalt}`, `tabelle{spec}` + `\tkopf` + `\tk{}`. Startdatei: `tex/neues-dokument.tex`.
+
+## Bauen und prüfen
+1. pdflatex **zweimal** (Hintergrund braucht remember picture).
+2. Jede Seite rendern (`pdftoppm -r 80`) und selbst ansehen: nichts abgeschnitten oder überlappend, keine Überschrift allein am Seitenende, keine leeren Halbseiten. Iterieren, erst dann zeigen.
+3. Das fertige PDF dem Nutzer schicken bzw. öffnen.

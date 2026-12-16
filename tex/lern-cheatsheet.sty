@@ -1,0 +1,121 @@
+% lern-cheatsheet.sty -- Klausur-Hilfsblatt (pdflatex), Stil der DB-/Netztechnik-Cheatsheets
+% Dicht, A4, 3 mm Rand, kein Titel, keine Seitenzahlen, unteilbare Kästen.
+% Optionen: zwei | drei (Standard) | vier  = Spalten pro Seite
+% Gleiche Namen wie lern-modern/lern-cozy, wo sinnvoll: karte, merke, definition, beispiel,
+% extra, falle, \Formel, \luecke, \marke, \hinweis, \kachel, tabelle/\tkopf/\tk, \Abschnitt.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-cheatsheet}[2026/12/14 Klausur-Hilfsblatt]
+\def\lcs@cols{3}
+\DeclareOption{zwei}{\def\lcs@cols{2}}
+\DeclareOption{drei}{\def\lcs@cols{3}}
+\DeclareOption{vier}{\def\lcs@cols{4}}
+\ProcessOptions\relax
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[a4paper,margin=3mm]{geometry}
+\RequirePackage{lmodern}
+\RequirePackage{textcomp}
+\RequirePackage{multicol}
+\RequirePackage{needspace}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage[table]{xcolor}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{enumitem}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.symbols,shapes.geometric,calc,decorations.pathreplacing}
+\setlist{nosep,leftmargin=7pt,labelsep=2pt}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt plus 0.4pt}
+\setlength{\columnsep}{2.5mm}
+\setlength{\tabcolsep}{1.5pt}
+\setlength{\fboxsep}{0.8pt}
+\renewcommand{\arraystretch}{0.95}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ---- Farben: pro Themenblock eine (frei erweiterbar mit \definecolor)
+\definecolor{cA}{HTML}{1F6FB2}  % blau
+\definecolor{cB}{HTML}{1E8449}  % grün
+\definecolor{cC}{HTML}{8E44AD}  % lila
+\definecolor{cD}{HTML}{B9770E}  % ocker
+\definecolor{cE}{HTML}{C0392B}  % rot
+\definecolor{cT}{HTML}{2E4053}  % dunkel / Rest
+\definecolor{cG}{HTML}{6A737D}  % grau (Legende, Beispiele)
+\colorlet{cF}{cE}               % Fallen
+
+% ---- Schriftgröße pro Seite: \basefont{8.3}
+\newlength{\bfs}\newlength{\sfs}
+\newcommand{\basefont}[1]{\setlength{\bfs}{#1pt}\setlength{\sfs}{0.885\bfs}\fontsize{\bfs}{1.12\bfs}\selectfont}
+\newcommand{\sm}{\fontsize{\sfs}{1.12\sfs}\selectfont}
+\newcommand{\tz}{\fontsize{6.3}{7}\selectfont}
+\setlength{\bfs}{8.3pt}\setlength{\sfs}{7.35pt}
+
+% ---- Seite: \begin{blatt}[Schriftgröße] ... \end{blatt}  (= eine Seite, Spalten laut Option)
+\newcounter{lcsseite}\newcounter{lcsspalte}
+\newenvironment{blatt}[1][8.3]{\stepcounter{lcsseite}\setcounter{lcsspalte}{0}%
+  \basefont{#1}\raggedright\raggedcolumns\begin{multicols*}{\lcs@cols}}{\Spaltenende\end{multicols*}\clearpage}
+% Unsichtbare Marke am Spaltenende für pruefe_layout.sh. Vor jedem \columnbreak setzen.
+\newcommand{\Spaltenende}{\stepcounter{lcsspalte}\par\nointerlineskip
+  {\color{white}\tiny ENDCOL\thelcsseite-\thelcsspalte}\par\nointerlineskip}
+\newcommand{\Spalte}{\Spaltenende\columnbreak}
+\newcommand{\colend}[1]{\par\nointerlineskip{\color{white}\tiny ENDCOL#1}\par\nointerlineskip}
+
+% ---- Kasten: \begin{bx}{Farbe}{Titel}, unteilbar, Höhe als "BXH n:" im Log
+\newsavebox{\bxbox}\newcounter{bxn}
+\def\bxc{cT}
+\newenvironment{bx}[2]{\par\addvspace{3pt plus 4pt}\stepcounter{bxn}\def\bxc{#1}%
+  \begin{lrbox}{\bxbox}\begin{minipage}[t]{\linewidth}\raggedright\setlength{\parskip}{0pt}%
+  \noindent{\color{#1}\bfseries\fontsize{1.05\bfs}{1.15\bfs}\selectfont #2}\par\nointerlineskip
+  \vspace{0.6pt}{\color{#1}\hrule height 0.6pt}\vspace{0.9pt}}%
+  {\par\end{minipage}\end{lrbox}\typeout{BXH \thebxn: \the\dimexpr\ht\bxbox+\dp\bxbox\relax}%
+  \noindent\usebox{\bxbox}\par}
+% karte[Titel] = bx in Standardfarbe
+\newenvironment{karte}[1][]{\begin{bx}{cT}{#1}}{\end{bx}}
+
+% ---- Bausteine im Kasten (nutzen die Kastenfarbe \bxc)
+\newcommand{\tg}[1]{{\setlength{\fboxsep}{0.9pt}\colorbox{\bxc}{\textcolor{white}{\sffamily\bfseries #1}}}\,}  % Aufgaben-Tag A1
+\newcommand{\st}[1]{\tikz[baseline=(n.base)]\node[circle,fill=\bxc,inner sep=0.2pt,minimum size=7.4pt,text=white,font=\bfseries\sffamily\fontsize{5.6}{5.6}\selectfont](n){#1};\,}
+\newcommand{\stp}[2]{\par\noindent\hangindent=3.4mm\hangafter=1\makebox[3.4mm][l]{\st{#1}}#2\par}  % ein Schritt pro Zeile
+\newcounter{lcsschritt}
+\newenvironment{schritt}[1][]{\stepcounter{lcsschritt}\par\noindent\hangindent=3.4mm\hangafter=1%
+  \makebox[3.4mm][l]{\st{\thelcsschritt}}\if\relax\detokenize{#1}\relax\else\textbf{#1}: \fi}{\par}
+\newcommand{\SchritteNeu}{\setcounter{lcsschritt}{0}}
+\newcommand{\antw}[1]{\par\noindent{\color{\bxc}\bfseries Antwort:} #1\par}
+\newcommand{\ans}[1]{\par\vspace{0.5pt}\colorbox{\bxc!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright #1}}\par\vspace{0.5pt}}
+\newcommand{\leg}[1]{\par{\sm\color{cG}\textbf{Legende}: #1}\par}
+\newcommand{\sub}[1]{{\color{\bxc}\bfseries #1}}
+\newcommand{\tl}[1]{\texttt{#1}}
+\newcommand{\ra}{$\to$}
+\newcommand{\ph}[1]{\textcolor{cG}{\textlangle\emph{#1}\textrangle}}
+\newcommand{\bsp}[1]{{\color{cG}#1}}
+% Falle: \falle{Text} oder \begin{falle}...\end{falle}
+\newcommand{\lcs@fmark}{{\color{cF}\bfseries\boldmath$\triangle$}\,}
+\newenvironment{falle}{}{\par}
+\renewcommand{\falle}{\@ifnextchar\bgroup{\lcs@falle}{\par\noindent\lcs@fmark}}
+\newcommand{\lcs@falle}[1]{\lcs@fmark#1}
+\newenvironment{merke}[1][Merke]{\par\vspace{0.5pt}\begin{lrbox}{\@tempboxa}\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\raggedright\textbf{#1:} }%
+  {\end{minipage}\end{lrbox}\colorbox{\bxc!10}{\usebox{\@tempboxa}}\par\vspace{0.5pt}}
+\newenvironment{definition}[1]{\par\noindent{\color{\bxc}\bfseries #1}: }{\par}
+\newenvironment{beispiel}[1][Bsp.]{\par\noindent\color{cG}\textit{#1} }{\par}
+\newenvironment{extra}[1][]{\par\noindent\sm\color{cG}}{\par}
+% \Formel{..}: zentriert, wird automatisch auf Spaltenbreite verkleinert
+\RequirePackage{graphicx}
+\newsavebox{\lcs@fbox}
+\newcommand{\Formel}[1]{\par\sbox{\lcs@fbox}{$\displaystyle #1$}\vspace{0.5pt}{\centering
+  \ifdim\wd\lcs@fbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\lcs@fbox}}\else\usebox{\lcs@fbox}\fi\par}\vspace{0.5pt}}
+\newcommand{\luecke}[1]{{\setlength{\fboxsep}{0.6pt}\fcolorbox{cD}{cD!15}{\sffamily\bfseries\tiny #1}}}
+\newcommand{\marke}[1]{\textbf{\color{\bxc}#1}}
+\newcommand{\hinweis}[1]{{\sm\color{cG}#1}}
+\newcommand{\kachel}[3][0.22\linewidth]{\fcolorbox{\bxc!50}{white}{\parbox[c]{#1}{\centering{\color{\bxc}\sm\bfseries #2}\\#3}}}
+% Tabelle über volle Spaltenbreite: \begin{tabelle}{l Y} \tkopf \tk{A} & \tk{B}\\ ... \end{tabelle}
+\newenvironment{tabelle}[1]{\par\sm\renewcommand{\arraystretch}{1.05}\rowcolors{2}{\bxc!6}{white}%
+  \tabularx{\linewidth}{#1}}{\endtabularx\par}
+\newcommand{\tkopf}{\rowcolor{\bxc!22}}
+\newcommand{\tk}[1]{\textbf{#1}}
+% Zwischenüberschrift über die Spaltenbreite
+\newcommand{\Abschnitt}[2][]{\par\addvspace{3pt}\noindent{\setlength{\fboxsep}{1.2pt}\colorbox{cT}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{white}\sffamily\bfseries #2%
+  \if\relax\detokenize{#1}\relax\else\hfill{\mdseries #1}\fi}}}\par\vspace{1pt}}
+% Kein Titel auf Hilfsblättern: \Kopf wird ignoriert
+\newcommand{\Kopf}[3]{}
+\endinput

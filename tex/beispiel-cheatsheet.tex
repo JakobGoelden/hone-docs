@@ -1,0 +1,397 @@
+% Beispiel für lern-cheatsheet.sty: 2 Seiten, 3 Spalten. Prüfen: ./pruefe_layout.sh beispiel-cheatsheet.tex
+\documentclass[a4paper]{article}
+\usepackage[drei]{lern-cheatsheet}
+\begin{document}
+
+%================ SEITE 1
+\begin{blatt}[9.8]
+\begin{bx}{cA}{\tg{A1} Pumping Lemma: Satz formulieren}
+Sei $L$ \marke{regulär}. Dann gibt es $n>0$, so dass jedes $s\in L$ mit $|s|\ge n$ zerlegbar ist in $u,v,w$ mit:\\
+\textbf{PL1} $s=uvw$ \quad \textbf{PL2} $v\neq\lambda$ \quad \textbf{PL3} $|uv|\le n$\\
+\textbf{PL4} $\forall h\in\mathbb N: uv^hw\in L$
+\Formel{\exists n\,\forall s\in L\,(|s|\ge n\to\exists u,v,w:\ldots)}
+\falle{\emph{regulär}, nicht „formal“; nur für Nicht-Regularität nutzbar.}
+\end{bx}
+
+\begin{bx}{cA}{\tg{A1} Pumping Lemma: $L$ nicht regulär zeigen}
+\SchritteNeu
+\begin{schritt}[Annahme]$L$ regulär, $n$ aus dem Lemma (beliebig).\end{schritt}
+\begin{schritt}[Wort]$s:=$\,\luecke{1}, zeige $s\in L$ und $|s|\ge n$.\end{schritt}
+\begin{schritt}[Zerlegung]$u,v,w$ mit PL1–PL4 (beliebig!).\end{schritt}
+\begin{schritt}[Form $v$]PL3 \ra{} $uv$ in den ersten $n$ Zeichen \ra{} $v=a^k$, $1\le k\le n$.\end{schritt}
+\begin{schritt}[Pumpen]$h:=$\,\luecke{2} (meist 0 oder 2).\end{schritt}
+\begin{schritt}[Widerspruch]$uv^hw\notin L$ \ra{} $L$ nicht regulär.\end{schritt}
+\begin{tabelle}{@{}l l l Y@{}}
+\tkopf \tk{Sprache} & \tk{$s$} & \tk{$h$} & \tk{Grund}\\
+$a^kb^k$ & $a^nb^n$ & 0 & $n-k\neq n$\\
+$\#_a=\#_b$ & $a^nb^n$ & 0 & weniger $a$\\
+$k\le m$ & $a^nb^n$ & 2 & $n+k>n$\\
+$k>m$ & $a^{n+1}b^n$ & 0 & $n+1-k\le n$\\
+$ww^R$ & $a^nba^n$ & 0 & nicht symm.\\
+$a^{m^2}$ & $a^{n^2}$ & 2 & zw. $n^2,(n+1)^2$\\
+$a^{2^m}$ & $a^{2^n}$ & 2 & zw. $2^n,2^{n+1}$\\
+$a^p$ prim & $a^p$ & $p{+}1$ & $p(1+k)$\\
+\end{tabelle}
+\falle{$n$ nicht festlegen, $u,v,w$ nicht selbst wählen.}
+\end{bx}
+
+\begin{bx}{cA}{\tg{A1} Abschluss-Trick}
+$L$ regulär \ra{} $L\cap L(a^*b^*)$ regulär (Produktautomat). Ist der Schnitt $\{a^kb^k\}$: Widerspruch.\\
+Komplement: $\{a^kb^m\mid k\neq m\}$ \ra{} $\overline{L}\cap L(a^*b^*)=\{a^kb^k\}$.
+\end{bx}
+
+\begin{bx}{cB}{\tg{A2} NFA $\to$ DFA (Teilmengenkonstruktion)}
+\stp1{Start $=\mathrm{ec}(q_0)$ ($\varepsilon$-Abschluss)}
+\stp2{für jede Menge $M$ und jedes $c\in\Sigma$: $\delta(M,c)=\mathrm{ec}\big(\bigcup_{q\in M}\delta(q,c)\big)$}
+\stp3{neue Mengen in die Liste, bis keine neue mehr entsteht}
+\stp4{akzeptierend: jede Menge mit $M\cap A\neq\emptyset$}
+\stp5{$\{\}$ = toter Zustand, Übergänge auf sich selbst}
+\antw{Tabelle Menge $\times$ Zeichen, Start markiert, akzeptierende doppelt umrandet}
+\falle{ec erst \emph{nach} dem Lesen bilden, nicht vorher vergessen.}
+\end{bx}
+
+\begin{bx}{cB}{\tg{A2} Minimierung (Tabellenverfahren)}
+\stp1{DFA vollständig + nur erreichbare Zustände}
+\stp2{$V_0$: Paare (akzeptierend, nicht akzeptierend) markieren}
+\stp3{Paar $(p,q)$ markieren, wenn für ein $c$: $(\delta(p,c),\delta(q,c))$ markiert}
+\stp4{wiederholen, bis sich nichts ändert}
+\stp5{unmarkierte Paare verschmelzen}
+\leg{$V_k$ = Paare, die nach $\le k$ Zeichen trennbar sind}
+\end{bx}
+
+\begin{bx}{cC}{\tg{A3} DFA $\to$ RegExp: $r^{(k)}(p_1,p_2)$}
+\Formel{r^{(k+1)}=r^{(k)}(p_1,p_2)+r^{(k)}(p_1,q_k)\cdot\big(r^{(k)}(q_k,q_k)\big)^*\cdot r^{(k)}(q_k,p_2)}
+\stp1{$k=0$: direkte Übergänge, $+\varepsilon$ wenn $p_1=p_2$, sonst $\emptyset$}
+\stp2{$k$ hochzählen, Zustände nacheinander als Zwischenzustand erlauben}
+\stp3{Ergebnis $=\sum_{p\in A} r^{(n)}(q_0,p)$}
+\stp4{nach jedem Schritt vereinfachen: $\varepsilon\cdot r\doteq r$, $\emptyset\cdot r\doteq\emptyset$, $(\varepsilon+r)^*\doteq r^*$}
+\falle{$\varepsilon$ nur auf der Diagonalen; Stern bei Schleife nicht vergessen.}
+\end{bx}
+
+\begin{bx}{cC}{\tg{A3} Produktautomat ($\cap$, $\cup$, Differenz)}
+\stp1{beide DFAs vollständig machen}
+\stp2{Zustände $Q_1\times Q_2$, Start $(q_1,q_2)$}
+\stp3{$\delta((p,q),c)=(\delta_1(p,c),\delta_2(q,c))$}
+\stp4{akzeptierend: $\cap$: $A_1\times A_2$ \quad $\cup$: $(A_1\times Q_2)\cup(Q_1\times A_2)$ \quad $\setminus$: $A_1\times(Q_2\setminus A_2)$}
+\falle{Komplement nur beim vollständigen DFA durch Tauschen von $A$.}
+\end{bx}
+
+\begin{bx}{cD}{\tg{A4} Grammatik: Mehrdeutigkeit, Linksrekursion}
+\definition{Mehrdeutig}zwei verschiedene Parsebäume für ein Wort.\\
+\sub{Präzedenz}: je Stufe eine Variable: \tl{expr} $\to$ \tl{expr + prod} | \tl{prod}; \tl{prod} $\to$ \tl{prod * fact} | \tl{fact}.\\
+\sub{Linksrekursion entfernen}:
+\Formel{a\to a\alpha\mid\beta\quad\leadsto\quad a\to\beta a',\; a'\to\alpha a'\mid\lambda}
+\begin{beispiel}\tl{expr} $\to$ \tl{prod} \tl{expr'}; \tl{expr'} $\to$ \tl{+ prod expr'} | $\lambda$\end{beispiel}
+\falle{EBNF ändert nur die Schreibweise, nicht die Sprache.}
+\end{bx}
+
+\begin{bx}{cD}{\tg{A5} First und Follow}
+\stp1{First($t$)$=\{t\}$ für Token $t$}
+\stp2{$a\to X_1\cdots X_k$: First($X_1$) $\subseteq$ First($a$); falls $X_1$ nullable, weiter mit $X_2$ …}
+\stp3{Follow(Start) $\ni\$$}
+\stp4{$a\to\beta b\gamma$: First($\gamma$)$\setminus\{\lambda\}\subseteq$ Follow($b$)}
+\stp5{$\gamma$ nullable oder leer: Follow($a$)$\subseteq$Follow($b$)}
+\stp6{wiederholen bis Fixpunkt}
+\leg{nullable = kann $\lambda$ erzeugen}
+\end{bx}
+
+\begin{bx}{cE}{\tg{A5} SLR-Tabelle: action / goto}
+\stp1{Start: closure$(\{\widehat{s}\to\bullet s\})$}
+\stp2{goto$(M,c)$ = closure aller $a\to\beta c\bullet\gamma$}
+\stp3{shift: $a\to\beta\bullet t\gamma$ \ra{} action$(M,t)=\langle\text{shift},\text{goto}(M,t)\rangle$}
+\stp4{reduce: $a\to\beta\bullet$ \ra{} für alle $t\in$ Follow$(a)$}
+\stp5{accept: $\widehat{s}\to s\bullet$ bei \$}
+\falle{Konflikt = zwei Einträge in einer Zelle (shift/reduce, reduce/reduce).}
+\end{bx}
+
+\begin{bx}{cE}{\tg{A6} Earley-Parser}
+\sub{Objekte} $\langle a\to\beta\bullet\gamma,k\rangle$ in Mengen $Q_0,\dots,Q_n$.\\
+\stp1{\textbf{Init}: $\langle\widehat{s}\to\bullet s,0\rangle\in Q_0$}
+\stp2{\textbf{Scan}: $\langle a\to\beta\bullet t\gamma,k\rangle\in Q_i$, $t=w_{i+1}$ \ra{} $\langle a\to\beta t\bullet\gamma,k\rangle\in Q_{i+1}$}
+\stp3{\textbf{Predict}: $\bullet c$ mit Variable $c$ \ra{} $\langle c\to\bullet\delta,i\rangle$ für jede Regel}
+\stp4{\textbf{Complete}: $\langle c\to\delta\bullet,j\rangle\in Q_i$ \ra{} in $Q_j$ alle $\langle a\to\beta\bullet c\gamma,k\rangle$ suchen, Punkt weiterschieben, in $Q_i$}
+\antw{$w\in L$ gdw. $\langle\widehat{s}\to s\bullet,0\rangle\in Q_n$}
+\falle{Complete sucht in $Q_j$ (Startmenge), nicht in $Q_i$.}
+\end{bx}
+
+\begin{bx}{cE}{\tg{A6} Shift-Reduce-Lauf}
+\begin{tabelle}{@{}l l Y@{}}
+\tkopf \tk{Stack} & \tk{Eingabe} & \tk{Aktion}\\
+$q_0$ & \tl{1+2*3\$} & shift\\
+$q_0\,q_5$ & \tl{+2*3\$} & reduce $f\to$ \tl{N}\\
+$q_0\,q_3$ & \tl{+2*3\$} & reduce $p\to f$\\
+\ldots & \ldots & \ldots\\
+$q_0\,q_1$ & \tl{\$} & accept\\
+\end{tabelle}
+\stp1{action(Zustand oben, nächstes Token) nachschlagen}
+\stp2{shift: Token lesen, neuen Zustand pushen}
+\stp3{reduce $a\to\beta$: $|\beta|$ Zustände poppen, goto(oben,$a$) pushen}
+\falle{reduce braucht goto, shift nicht.}
+\end{bx}
+
+\begin{bx}{cT}{Lark: Grammatik-Kurzform}
+\tl{?expr: expr "+" prod -> add | prod}\\
+\tl{?} = Knoten mit einem Kind weglassen · \tl{->} Alias · \tl{\%import common.NUMBER} · \tl{\%ignore WS}\\
+\sub{Tree \ra{} Tupel}: \tl{t.data}, \tl{t.children}; Tokens sind Strings.\\
+\begin{extra}Lark verträgt Linksrekursion (LALR/Earley), Top-Down nicht.\end{extra}
+\end{bx}
+
+\begin{bx}{cT}{RegExp-Gesetze (Auswahl)}
+{\sm
+\begin{tabelle}{@{}l l@{}}
+$r+\emptyset\doteq r$ & $r\cdot\varepsilon\doteq r$\\
+$r\cdot\emptyset\doteq\emptyset$ & $\emptyset^*\doteq\varepsilon$\\
+$\varepsilon^*\doteq\varepsilon$ & $(\varepsilon+r)^*\doteq r^*$\\
+$r^*r^*\doteq r^*$ & $(r^*)^*\doteq r^*$\\
+$r+r\doteq r$ & $r\cdot(s+t)\doteq rs+rt$\\
+$\varepsilon+rr^*\doteq r^*$ & $(r+s)^*\doteq(r^*s^*)^*$\\
+\end{tabelle}}
+\leg{$\emptyset$ leere Sprache · $\varepsilon$ = $\{\lambda\}$ · $\doteq$ äquivalent}
+\end{bx}
+
+\begin{bx}{cT}{Begriffe}
+\definition{Vollständiger DFA}jeder Zustand hat für jedes Zeichen einen Übergang.\\
+\definition{Toter Zustand}nicht akzeptierend, nur Schleifen auf sich.\\
+\definition{$\mathrm{ec}(q)$}alle Zustände über $\varepsilon$ erreichbar, inkl. $q$.\\
+\definition{Konfiguration}$(q,w)$: Zustand + Restwort.\\
+\definition{Rechtsableitung}immer die rechteste Variable ersetzen.
+\end{bx}
+
+\begin{bx}{cC}{\tg{A4} Top-Down-Parser (rekursiver Abstieg)}
+\stp1{je Variable eine Funktion \tl{parse\_a()}}
+\stp2{Alternative per Lookahead-Token wählen}
+\stp3{Token erwartet: \tl{match(t)}, sonst Syntaxfehler}
+\stp4{EBNF-Wiederholung \tl{\{\ldots\}} \ra{} \tl{while}-Schleife}
+\begin{beispiel}\tl{def expr(): r=prod(); while tok=="+": match("+"); r=r+prod()}\end{beispiel}
+\falle{Linksrekursion \ra{} Endlosrekursion; vorher umbauen.}
+\end{bx}
+
+\begin{bx}{cC}{\tg{A2} RegExp $\to$ NFA (Thompson)}
+\stp1{Basis: $\emptyset$, $\varepsilon$, $c$ je zwei Zustände}
+\stp2{$r_1\cdot r_2$: Ende von $A(r_1)$ per $\varepsilon$ an Start von $A(r_2)$}
+\stp3{$r_1+r_2$: neuer Start mit $\varepsilon$ zu beiden, beide Enden per $\varepsilon$ zum neuen Ende}
+\stp4{$r^*$: neuer Start/Ende, $\varepsilon$ vorwärts (0-mal) und zurück (Wiederholung)}
+\leg{$A(r)$: genau ein akzeptierender Zustand, keine Kante in den Start}
+\falle{bei $r^*$ Start und Ende nicht verschmelzen.}
+\end{bx}
+
+\begin{bx}{cT}{Python-Regex (Scanner)}
+\begin{tabelle}{@{}l Y@{}}
+\tkopf \tk{Muster} & \tk{Bedeutung}\\
+\tl{r+} \ra{} $r\cdot r^*$ & mindestens einmal\\
+\tl{r?} \ra{} $r+\varepsilon$ & optional\\
+\tl{[a-z]}, \tl{\textbackslash d} & Klasse, Ziffer\\
+\tl{(?P<name>\ldots)} & benannte Gruppe\\
+\tl{re.findall}, \tl{re.sub} & alle Treffer, ersetzen\\
+\end{tabelle}
+\falle{spezielle Muster (Schlüsselwörter) vor allgemeinen (Bezeichner).}
+\end{bx}
+\end{blatt}
+
+%================ SEITE 2
+\begin{blatt}[10.4]
+\begin{bx}{cA}{\tg{N1} Subnetting: Maske, Subnetze, Hosts}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tz]
+\fill[cA!25] (0,0) rectangle (24,3.6); \fill[cA!55] (24,0) rectangle (39,3.6); \fill[cA!10] (39,0) rectangle (63,3.6);
+\draw[cA] (0,0) rectangle (63,3.6); \draw[cA] (24,0)--(24,3.6) (39,0)--(39,3.6);
+\node at (12,1.8) {\bfseries $p$ Präfix}; \node at (31.5,1.8) {\bfseries $n$ Subnetz}; \node at (51,1.8) {\bfseries $h$ Hosts};
+\draw[decorate,decoration={brace,amplitude=2pt,mirror}] (24,-0.4)--(39,-0.4) node[midway,below=1pt] {$2^n$ Netze};
+\draw[decorate,decoration={brace,amplitude=2pt,mirror}] (39,-0.4)--(63,-0.4) node[midway,below=1pt] {$2^h-2$ Hosts};
+\end{tikzpicture}\par
+\stp1{kleinstes $n$ mit $2^n\ge S$}
+\stp2{neue Maske /$(p+n)$}
+\stp3{$h=32-p-n$, Hosts $=2^h-2$}
+\begin{tabelle}{@{}c c c c c@{}}
+\tkopf \tk{$r$} & \tk{Wert} & \tk{$B$} & \tk{/4.\,Okt} & \tk{Hosts}\\
+1 & 128 & 128 & /25 & 126\\
+2 & 192 & 64 & /26 & 62\\
+3 & 224 & 32 & /27 & 30\\
+4 & 240 & 16 & /28 & 14\\
+5 & 248 & 8 & /29 & 6\\
+6 & 252 & 4 & /30 & 2\\
+\end{tabelle}
+\leg{$S$ gewünschte Netze · $r$ Einsen im Grenzoktett · $B$ Blockgröße}
+\falle{Hosts $-2$, Subnetze ohne $-2$.}
+\end{bx}
+
+\begin{bx}{cA}{\tg{N1} Netz, Broadcast, IP im Netz?}
+\stp1{Grenzoktett $x$, Blockgröße $B$ aus Tabelle}
+\stp2{Netz: $\lfloor x/B\rfloor\cdot B$, rechts 0}
+\stp3{Broadcast: Netz $+B-1$, rechts 255}
+\stp4{IP im Netz, wenn zwischen Netz und Broadcast}
+\begin{beispiel}10.0.2.77/26: $B=64$ \ra{} Netz .64, Broadcast .127\end{beispiel}
+\end{bx}
+
+\begin{bx}{cB}{\tg{N2} Routing-Eintrag}
+\ans{\ttfamily\tz \ph{Netz}/\ph{p} via \ph{Nachbar-IP} dev \ph{If} metric \ph{m}}
+\stp1{Ziel = Netzadresse des fremden LANs}
+\stp2{via = Nachbar-Router am gemeinsamen Link}
+\stp3{dev = eigenes Interface}
+\stp4{Backup: gleicher Eintrag, höhere metric}
+\falle{längstes Präfix gewinnt vor kleinster metric.}
+\end{bx}
+
+\begin{bx}{cB}{\tg{N2} Distanzvektor kurz}
+\stp1{Tabelle: Ziel, Kosten, nächster Hop}
+\stp2{Nachbar meldet Vektor; neu $=$ Linkkosten $+$ gemeldete Kosten}
+\stp3{übernehmen, wenn kleiner}
+\falle{Count-to-Infinity: Split Horizon / Poison Reverse.}
+\end{bx}
+
+\begin{bx}{cC}{\tg{N3} Firewall: first match}
+\stp1{Regeln von oben nach unten prüfen}
+\stp2{erste passende Regel entscheidet}
+\stp3{redundant: ganz von einer früheren Regel abgedeckt}
+\stp4{Schatten: frühere Regel verhindert, dass sie je greift}
+\begin{tabelle}{@{}l l l l Y@{}}
+\tkopf \tk{\#} & \tk{Quelle} & \tk{Ziel} & \tk{Port} & \tk{Aktion}\\
+1 & any & 10.0.0.5 & 443 & accept\\
+2 & 10.0.1.0/24 & any & any & accept\\
+3 & any & any & any & drop\\
+\end{tabelle}
+\falle{Antwortverkehr (established) mitdenken.}
+\end{bx}
+
+\begin{bx}{cC}{\tg{N3} Zustände und NAT}
+\definition{stateful}merkt Verbindungen, Rückweg automatisch erlaubt.\\
+\definition{SNAT}Quelladresse ändern (raus ins Internet).\\
+\definition{DNAT}Zieladresse ändern (Portweiterleitung rein).\\
+\begin{extra}Reihenfolge: PREROUTING (DNAT) \ra{} Routing \ra{} FORWARD \ra{} POSTROUTING (SNAT).\end{extra}
+\end{bx}
+
+\begin{bx}{cE}{\tg{N4} L2: ARP, Spoofing, Gegenmittel}
+\stp1{ARP-Request: „wer hat IP $x$?“ als Broadcast}
+\stp2{Reply unicast mit MAC; Cache übernimmt ohne Prüfung}
+\stp3{Spoofing: gefälschte Replies \ra{} Angreifer wird Man-in-the-Middle}
+\begin{tabelle}{@{}Y Y@{}}
+\tkopf \tk{Angriff} & \tk{Gegenmittel}\\
+ARP-Spoofing & Dynamic ARP Inspection\\
+DHCP-Spoofing & DHCP Snooping\\
+MAC-Flooding & Port Security\\
+NDP-Spoofing (v6) & RA Guard, SEND\\
+mDNS/LLMNR & abschalten, Signaturen\\
+\end{tabelle}
+\falle{Gegenmittel muss zum Protokoll passen (IPv4 ARP vs. IPv6 NDP).}
+\end{bx}
+
+\begin{bx}{cE}{\tg{N4} Weitere Angriffe}
+\definition{SYN-Flood}halboffene Verbindungen füllen den Speicher \ra{} SYN-Cookies.\\
+\definition{DNS-Spoofing}gefälschte Antworten \ra{} DNSSEC, zufällige Ports/IDs.\\
+\definition{Replay}alte Nachricht wiederholen \ra{} Nonce, Zeitstempel.\\
+\definition{Downgrade}schwächere Version erzwingen \ra{} Mindestversion, HSTS.
+\end{bx}
+
+\begin{bx}{cD}{\tg{N5} PKI: Zertifikatskette prüfen}
+\stp1{Server schickt Zertifikat + Zwischenzertifikate}
+\stp2{jede Signatur mit dem Schlüssel des Ausstellers prüfen}
+\stp3{bis zu einer Wurzel im Trust Store}
+\stp4{Name (SAN) passt zur Domain?}
+\stp5{Gültigkeit, Sperrstatus (CRL/OCSP), Verwendungszweck}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\tz,c/.style={draw=cD,fill=cD!12,rounded corners=1pt,minimum width=17mm,minimum height=4mm}]
+\node[c] (r) at (0,0) {Root-CA}; \node[c] (i) at (21,0) {Zwischen-CA}; \node[c] (s) at (42,0) {Server};
+\draw[-{Stealth[length=1.6mm]},cD] (r)--node[above]{signiert}(i); \draw[-{Stealth[length=1.6mm]},cD] (i)--node[above]{signiert}(s);
+\end{tikzpicture}
+\end{bx}
+
+\begin{bx}{cD}{\tg{N5} Browser-Warnung: Ursache}
+\begin{tabelle}{@{}Y Y@{}}
+\tkopf \tk{Meldung} & \tk{Ursache}\\
+unbekannter Aussteller & Kette endet nicht im Trust Store\\
+Name passt nicht & SAN $\neq$ aufgerufene Domain\\
+abgelaufen & außerhalb notBefore/notAfter\\
+widerrufen & in CRL/OCSP gesperrt\\
+selbst signiert & Aussteller = Inhaber\\
+\end{tabelle}
+\falle{Fehlendes Zwischenzertifikat: Serverkonfiguration, nicht Client.}
+\end{bx}
+
+\begin{bx}{cD}{\tg{N5} TLS-Handshake (1.3)}
+\stp1{ClientHello: Versionen, Cipher, Key Share}
+\stp2{ServerHello + Key Share \ra{} gemeinsamer Schlüssel (ECDHE)}
+\stp3{Zertifikat + CertificateVerify (Signatur)}
+\stp4{Finished beidseitig, danach verschlüsselt}
+\leg{ECDHE = Forward Secrecy}
+\end{bx}
+
+\begin{bx}{cT}{\tg{N6} TCP vs. UDP}
+\begin{tabelle}{@{}l l l@{}}
+\tkopf & \tk{TCP} & \tk{UDP}\\
+Verbindung & ja (3-Wege) & nein\\
+Reihenfolge & garantiert & nein\\
+Verlust & Neuübertragung & egal\\
+Header & 20 B & 8 B\\
+Einsatz & HTTP, SSH & DNS, VoIP\\
+\end{tabelle}
+\stp1{Handshake: SYN \ra{} SYN/ACK \ra{} ACK}
+\stp2{Abbau: FIN/ACK in beide Richtungen}
+\end{bx}
+
+\begin{bx}{cT}{MTU und Fragmentierung}
+\stp1{Nutzlast pro Fragment: MTU $-$ 20 (IP-Header), auf Vielfaches von 8 abrunden}
+\stp2{Offset in 8-Byte-Einheiten, MF=1 außer beim letzten}
+\stp3{Anzahl $=\lceil$ Daten / Nutzlast $\rceil$}
+\falle{Offset in 8-Byte-Blöcken, nicht in Bytes.}
+\end{bx}
+
+\begin{bx}{cA}{\tg{N1} IPv6: Netze zählen, kürzen}
+\stp1{Ziel-Präfix: /64 Subnetz · /56 Heim · /48 Firma}
+\stp2{Anzahl $=2^{z-p}$}
+\stp3{kürzen: führende Nullen weg, längste Null-Folge einmal \tl{::}}
+\begin{beispiel}\tl{2001:0db8:0:0:0a00::1}, /48 in /64: $2^{16}=65\,536$\end{beispiel}
+\falle{\tl{::} nur einmal pro Adresse.}
+\end{bx}
+
+\begin{bx}{cB}{OSI / TCP-IP-Schichten}
+\begin{tabelle}{@{}l l Y@{}}
+\tkopf \tk{Nr.} & \tk{Schicht} & \tk{Beispiele}\\
+7 & Anwendung & HTTP, DNS, SMTP\\
+4 & Transport & TCP, UDP, Ports\\
+3 & Vermittlung & IPv4, IPv6, ICMP\\
+2 & Sicherung & Ethernet, ARP, VLAN\\
+1 & Bitübertragung & Kabel, Funk\\
+\end{tabelle}
+\end{bx}
+
+\begin{bx}{cB}{Wichtige Ports}
+\begin{tabelle}{@{}l l l l@{}}
+22 & SSH & 53 & DNS\\
+25 & SMTP & 67/68 & DHCP\\
+80 & HTTP & 443 & HTTPS\\
+123 & NTP & 3389 & RDP\\
+\end{tabelle}
+\end{bx}
+
+\begin{bx}{cC}{DHCP (DORA) und DNS}
+\stp1{Discover (Broadcast) \ra{} Offer \ra{} Request \ra{} Ack}
+\stp2{DNS: Resolver fragt Root \ra{} TLD \ra{} autoritativ, Antwort wird gecacht}
+\definition{TTL}Gültigkeit im Cache.\\
+\falle{Rogue-DHCP gibt falsches Gateway/DNS \ra{} DHCP Snooping.}
+\end{bx}
+
+\begin{bx}{cE}{Kryptografie: was wofür?}
+\begin{tabelle}{@{}Y Y@{}}
+\tkopf \tk{Verfahren} & \tk{Schutzziel}\\
+symmetrisch (AES) & Vertraulichkeit, schnell\\
+asymmetrisch (RSA, ECDH) & Schlüsseltausch\\
+Hash (SHA-256) & Integrität\\
+MAC (HMAC) & Integrität + Authentizität\\
+Signatur & Authentizität, Nichtabstreitbarkeit\\
+\end{tabelle}
+\falle{Signieren mit privatem, Prüfen mit öffentlichem Schlüssel.}
+\end{bx}
+
+\begin{bx}{cE}{VLAN und Switching}
+\stp1{Switch lernt MAC \ra{} Port aus Quelladressen}
+\stp2{unbekanntes Ziel: an alle Ports fluten}
+\stp3{VLAN trennt Broadcast-Domänen; Trunk mit 802.1Q-Tag}
+\falle{VLAN-Hopping: Native VLAN nicht nutzen, DTP aus.}
+\end{bx}
+
+\begin{bx}{cT}{ICMP und Traceroute}
+\stp1{Ping: Echo Request \ra{} Echo Reply}
+\stp2{Traceroute: TTL 1, 2, 3 … \ra{} jeder Router meldet „Time Exceeded“}
+\stp3{PMTU-Discovery: „Fragmentation Needed“ bei DF=1}
+\falle{ICMP komplett blocken bricht PMTU-Discovery.}
+\end{bx}
+\end{blatt}
+\end{document}

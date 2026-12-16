@@ -1,0 +1,448 @@
+% lern-grafik.sty -- feste Grafiktypen für die Lernvorlagen (Stand 16.12.2026).
+% Nach lern-schlicht laden. Nutzt nur die ls-* Farben, passt also zu Modern, Luxe und Cozy.
+%
+%   \Kreislauf[Optionen]{Nabe}{Titel/Untertitel, Titel/Untertitel, ...}
+%     Kreise außen (so viele wie Einträge, im Uhrzeigersinn ab oben), Nabe in der Mitte dahinter,
+%     Pfeile starten/enden radial auf den Kreisrändern. Optionen: knoten=<Radius>, ring=<Radius>, nabe=<Radius>.
+%
+%   \Pyramide[Optionen]{Titel/Untertitel/Kopf/Notiz, ...}   (von der Spitze nach unten)
+%     Titel+Untertitel stehen in der Stufe; Kopf (Akzent, z. B. Art. 5) und Notiz rechts, beide optional (leer lassen).
+%   \Prozess[Optionen]{Titel/Untertitel/{Punkt, Punkt}, ...}   (links nach rechts, bricht nach proreihe Schritten um)
+%     Untertitel und Stichpunkte sind optional (leer lassen oder weglassen: Titel//).
+%     Optionen: form=kette|stationen|kasten, breite=<cm>, proreihe=<n> (Standard 6), hervor=<Nr.> (Schritt betonen)
+%   \Mindmap[Optionen]{Zentrum}{Titel/Kopf/{Punkt, Punkt}, ...}   (erste Hälfte links, Rest rechts)
+%     Titel = Überschrift der Karte, Kopf (z. B. Art. 37) grau daneben, darunter Stichpunkte; Kopf und Punkte optional. Optionen: form=kasten|frei|baum, breite=<cm>
+%   \Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, ...}{Ergebnis, wenn alles nein}
+%     Fragen von oben nach unten; ja -> Ergebnis rechts, nein -> links herum zur nächsten Frage.
+%     Norm, Stichpunkte (unter Frage und Ergebnis) optional; Ton: warn | akzent | leer.
+%   \Zeitstrahl[Optionen]{Datum/Titel/{Punkt, Punkt}, ...}
+%     Optionen: form=mitte (Standard: Linie senkrecht in der Mitte, Einträge abwechselnd links/rechts, versetzt)
+%       |senkrecht|linie|wechsel, hervor=<Nr>; Stichpunkte optional.
+%   \Vergleich[Optionen]{Titel/Kopf/{Punkte}, ...}{Merkmal/{Wert, Wert, ...}, ...}
+%     Spalten = erste Liste (Überschrift im Kasten, Kopf grau, Stichpunkte optional); Zeilen = Merkmale.
+%     Ein Wert mit Komma kommt in {...}. Optionen: form=tabelle|karten|gegenueber (nur 2 Spalten).
+%     Pyramide-Optionen: form=trapez|balken|nummer, spitze=warn (oberste Stufe in Warnfarbe), breite=<cm>, notiz=<cm>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
+\RequirePackage{tikz,etoolbox,graphicx}
+\usetikzlibrary{arrows.meta,shapes.symbols,shapes.geometric}
+\pgfdeclarelayer{lg@hinten}\pgfsetlayers{lg@hinten,main}
+% Stichpunkte unter einer Überschrift: gestrichelter Rahmen über die volle Kastenbreite, Fläche in Kastenfarbe (halb transparent)
+\tikzset{lg punkte/.style={draw=ls-linie,dashed,dash pattern=on 2pt off 1.5pt,line width=0.5pt,fill=ls-fond,fill opacity=0.5,text opacity=1,
+  rounded corners=2pt,inner xsep=5pt,inner ysep=4pt}}
+
+\pgfkeys{/lerngrafik/.is family,/lerngrafik,
+  knoten/.store in=\lg@r, ring/.store in=\lg@R, nabe/.store in=\lg@h,
+  proreihe/.store in=\lg@pr, hervor/.store in=\lg@hv,
+  form/.store in=\lg@form, spitze/.store in=\lg@spitze, breite/.store in=\lg@W, notiz/.store in=\lg@N}
+
+% ---------------------------------------------------------------- Kreislauf
+\newcommand{\Kreislauf}[3][]{%
+  \def\lg@r{1.05}\def\lg@R{}\def\lg@h{}%
+  \pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@n{\lg@c}}%
+  % Kreis so groß, dass das längste Wort mit Rand hineinpasst (nie an den Kreisrand stoßen)
+  \lg@len=0pt\foreach \lg@t/\lg@u in {#3}{%
+    \setbox\lg@box=\hbox{\small\bfseries\lg@t}\ifdim\wd\lg@box>\lg@len\global\lg@len=\wd\lg@box\fi
+    \setbox\lg@box=\hbox{\scriptsize\lg@u}\ifdim\wd\lg@box>\lg@len\global\lg@len=\wd\lg@box\fi}%
+  \pgfmathsetmacro{\lg@r}{max(\lg@r,(\lg@len/28.4527+0.55)/2)}%
+  % Ring so groß, dass zwischen zwei Kreisen Platz für einen Pfeil bleibt
+  \ifx\lg@R\@empty\pgfmathsetmacro{\lg@R}{max(1.9,1.4*\lg@r/sin(180/\lg@n))}\fi
+  \ifx\lg@h\@empty\pgfmathsetmacro{\lg@h}{\lg@R-0.55*\lg@r}\fi
+  \def\lg@w{22}% Pfeil wölbt sich 22° nach außen
+  \pgfmathsetmacro{\lg@s}{360/\lg@n}%
+  \begin{tikzpicture}
+    \fill[ls-akzent!22!ls-seite] (0,0) circle (\lg@h);
+    \node[font=\bfseries,text=ls-text,align=center,text width={1.4*\lg@h cm}] at (0,0) {#2};
+    \foreach \lg@t/\lg@u [count=\lg@i from 0] in {#3}{%
+      \pgfmathsetmacro{\lg@a}{90-\lg@i*\lg@s}%
+      \node[circle,fill=ls-seite,draw=ls-akzent,line width=1.1pt,minimum size={2*\lg@r cm},inner sep=1pt,
+        align=center,text width={1.85*\lg@r cm},text=ls-text] (lg@k\lg@i) at (\lg@a:\lg@R)
+        {{\small\bfseries\color{ls-akzent}\lg@t}\\[-2pt]{\scriptsize\color{ls-grau}\lg@u}};
+    }
+    % Pfeile: starten und enden radial auf dem Kreisrand (out/in = Ankerwinkel),
+    % die Spitze steht also immer senkrecht auf dem Kreis, den sie trifft.
+    \pgfmathtruncatemacro{\lg@m}{\lg@n-1}%
+    \foreach \lg@i in {0,...,\lg@m}{%
+      \pgfmathtruncatemacro{\lg@j}{mod(\lg@i+1,\lg@n)}%
+      \pgfmathsetmacro{\lg@b}{90-(\lg@i+0.5)*\lg@s-90}% Richtung der Verbindungslinie (Sehne)
+      \pgfmathsetmacro{\lg@o}{\lg@b+\lg@w}% Start: Sehne, leicht nach außen
+      \pgfmathsetmacro{\lg@e}{\lg@b+180-\lg@w}% Ende: Gegenrichtung am nächsten Kreis
+      \draw[-{Stealth[length=6pt]},ls-akzent,line width=1pt,shorten <=1.5pt,shorten >=1.5pt]
+        (lg@k\lg@i.\lg@o) to[out=\lg@o,in=\lg@e] (lg@k\lg@j.\lg@e);
+    }
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Pyramide
+\newcommand{\Pyramide}[2][]{%
+  \def\lg@form{trapez}\def\lg@spitze{}\def\lg@W{6.4}\def\lg@N{6.2}%
+  \pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
+  \def\lg@hh{0.95}\pgfmathsetmacro{\lg@Y}{\lg@n*\lg@hh+1.5}% Höhe der (gedachten) Spitze
+    \begin{tikzpicture}
+    \foreach \lg@t/\lg@u/\lg@q/\lg@v [count=\lg@i from 0] in {#2}{%
+      \pgfmathsetmacro{\lg@yb}{(\lg@n-1-\lg@i)*\lg@hh}\pgfmathsetmacro{\lg@yt}{\lg@yb+\lg@hh}%
+      \pgfmathsetmacro{\lg@ym}{\lg@yb+\lg@hh/2}%
+      \pgfmathsetmacro{\lg@wb}{\lg@W/2*(1-\lg@yb/\lg@Y)}\pgfmathsetmacro{\lg@wt}{\lg@W/2*(1-\lg@yt/\lg@Y)}%
+      \pgfmathsetmacro{\lg@wm}{\lg@W/2*(1-\lg@ym/\lg@Y)}%
+      \pgfmathsetmacro{\lg@wr}{\lg@W/2*(0.45+0.55*\lg@i/max(\lg@n-1,1))}% Balken: halbe Breite
+      \pgfmathtruncatemacro{\lg@p}{4+(\lg@n-1-\lg@i)*22/max(\lg@n-1,1)}% unten blass, oben kräftig
+      \ifnum\lg@i=0 \ifx\lg@spitze\@empty\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\else\colorlet{lg@f}{ls-warn!55!ls-fond}\fi
+      \else\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\fi
+      \def\lg@tmp{balken}\ifx\lg@form\lg@tmp
+        \filldraw[fill=lg@f,draw=ls-seite,line width=2.5pt] ({\lg@W/2-\lg@wr},\lg@yb) rectangle ({\lg@W/2+\lg@wr},\lg@yt);\let\lg@wm\lg@wr
+      \else
+        \filldraw[fill=lg@f,draw=ls-seite,line width=2.5pt] ({\lg@W/2-\lg@wb},\lg@yb) -- ({\lg@W/2+\lg@wb},\lg@yb)
+          -- ({\lg@W/2+\lg@wt},\lg@yt) -- ({\lg@W/2-\lg@wt},\lg@yt) -- cycle;
+      \fi
+      \def\lg@tmp{nummer}\ifx\lg@form\lg@tmp
+        \pgfmathtruncatemacro{\lg@k}{\lg@i+1}%
+        \node[font=\bfseries,text=ls-text] at (\lg@W/2,\lg@ym) {\lg@k};
+        \draw[ls-linie,dotted,line width=0.8pt] ({\lg@W/2+\lg@wm+0.1},\lg@ym) -- (\lg@W+0.35,\lg@ym);
+        \node[anchor=west,align=left,inner sep=0pt,text width=\lg@N cm,font=\footnotesize,text=ls-text] at (\lg@W+0.5,\lg@ym)
+          {{\small\bfseries\color{ls-akzent}\lg@t}\enspace{\color{ls-grau}\lg@u}\\{\bfseries\lg@q}\ifx\lg@q\@empty\else\ \fi\lg@v};
+      \else
+        \node[align=center,text=ls-text,inner sep=0pt] at (\lg@W/2,\lg@ym)
+          {{\small\bfseries\lg@t}\ifx\lg@u\@empty\else\\[-3pt]{\scriptsize\color{ls-text!70!ls-seite}\lg@u}\fi};
+        \edef\lg@qv{\unexpanded\expandafter{\lg@q}\unexpanded\expandafter{\lg@v}}%
+        \ifx\lg@qv\@empty\else
+        \draw[ls-linie,dotted,line width=0.8pt] ({\lg@W/2+\lg@wm+0.1},\lg@ym) -- (\lg@W+0.35,\lg@ym);
+        \node[anchor=west,align=left,inner sep=0pt,text width=\lg@N cm,font=\footnotesize,text=ls-text] at (\lg@W+0.5,\lg@ym)
+          {\ifx\lg@q\@empty\else{\small\bfseries\color{ls-akzent}\lg@q}\ifx\lg@v\@empty\else\\\fi\fi\lg@v};\fi
+      \fi
+    }
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Prozess
+\newsavebox\lg@box\newlength\lg@len
+% Inhalt in einer Zeile, bei Überbreite auf die Breite #1 verkleinert (im Node aufrufen, dort sind Schriften aktiv)
+% Eine Schriftgröße für die ganze Kette: längsten Namen messen (vor dem Bild, dort sind Schriften aktiv)
+\newdimen\lg@maxS\newdimen\lg@maxF
+\newcommand{\lg@messen}[1]{\global\lg@maxS=0pt\global\lg@maxF=0pt\gdef\lg@zeilen{0}
+  \foreach \lg@t/\lg@u/\lg@v [count=\lg@i] in {#1}{%
+    \sbox\lg@box{\small\bfseries\lg@i\ \lg@t}\ifdim\wd\lg@box>\lg@maxS\global\lg@maxS=\wd\lg@box\fi
+    \sbox\lg@box{\footnotesize\bfseries\lg@i\ \lg@t}\ifdim\wd\lg@box>\lg@maxF\global\lg@maxF=\wd\lg@box\fi
+    % Textzeilen unter dem Pfeil grob zählen (Untertitel 1, je Stichpunkt 1) für den Reihenabstand
+    \def\lg@z{0}\ifx\lg@u\@empty\else\def\lg@z{1}\fi
+    \ifx\lg@v\@empty\else\ifx\lg@v\lg@t\else\foreach \lg@p in \lg@v {\pgfmathtruncatemacro{\lg@z}{\lg@z+1}\xdef\lg@zz{\lg@z}}\let\lg@z\lg@zz\fi\fi
+    \ifnum\lg@z>\lg@zeilen\xdef\lg@zeilen{\lg@z}\fi}%
+}
+\newcommand{\lg@fit}[1]{{\lg@fs#1}}
+\newcommand{\lg@punkt}[1]{\par{\raggedright\color{ls-text}\hangindent=0.8em\hangafter=1\makebox[0.8em][l]{\color{ls-akzent}\textbullet}#1\par}}
+\newcommand{\lg@unter}[1]{\node[anchor=north,align=center,text width={\lg@w cm-0.3cm},font=\footnotesize,text=ls-grau,inner sep=0pt,
+  /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@w cm-0.3cm-10pt}}\fi}]
+  at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
+\newcommand{\Prozess}[2][]{%
+  \def\lg@form{kette}\def\lg@W{14.2}\def\lg@pr{6}\def\lg@hv{0}%
+  \pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
+  % Schrift nie kleiner als footnotesize: passt der längste Name nicht, werden die Pfeile breiter (früher umbrechen)
+  \lg@messen{#2}%
+  \pgfmathsetmacro{\lg@minw}{\lg@maxF/1cm+0.65}% nötige Pfeilbreite in cm
+  \pgfmathtruncatemacro{\lg@k}{max(1,min(\lg@n,min(\lg@pr,floor(\lg@W/\lg@minw))))}%
+  \pgfmathtruncatemacro{\lg@rows}{ceil(\lg@n/\lg@k)}\pgfmathtruncatemacro{\lg@k}{ceil(\lg@n/\lg@rows)}% Reihen gleichmäßig füllen
+  \pgfmathsetmacro{\lg@w}{\lg@W/\lg@k}%
+  \ifdim\lg@maxS>\dimexpr\lg@w cm-0.6cm\relax\def\lg@fs{\footnotesize\bfseries}\else\def\lg@fs{\small\bfseries}\fi
+  \begin{tikzpicture}
+    \foreach \lg@t/\lg@u/\lg@v [count=\lg@i from 0] in {#2}{%
+      \gdef\lg@pk{}\ifx\lg@v\@empty\else\ifx\lg@v\lg@t\else
+        \foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pk\expandafter{\expandafter\lg@punkt\expandafter{\lg@p}}}\fi\fi
+      \pgfmathtruncatemacro{\lg@row}{floor(\lg@i/\lg@k)}\pgfmathtruncatemacro{\lg@col}{\lg@i-\lg@row*\lg@k}%
+      \pgfmathtruncatemacro{\lg@nr}{\lg@i+1}%
+      \pgfmathsetmacro{\lg@x}{\lg@col*\lg@w+\lg@w/2}\pgfmathsetmacro{\lg@y}{-\lg@row*(1.55+0.5*(\lg@zeilen+1))}%
+      \ifnum\lg@nr=\lg@hv\colorlet{lg@rand}{ls-akzent}\def\lg@lw{1.1pt}\else\colorlet{lg@rand}{ls-linie}\def\lg@lw{0.6pt}\fi
+      \def\lg@tmp{kette}\ifx\lg@form\lg@tmp
+        % feste Pfeilbreite: zu lange Namen werden in derselben Zeile kleiner skaliert (Abstände bleiben gleich)
+        \node[signal,signal to=east,signal from=west,signal pointer angle=125,draw=lg@rand,line width=\lg@lw,fill=ls-fond,
+          minimum width={\lg@w cm-0.06cm},minimum height=0.95cm,inner sep=1pt,text=ls-text,text height=1.6ex,text depth=0.45ex]
+          at (\lg@x,\lg@y) {\lg@fit{{\color{ls-akzent}\lg@nr}\ \lg@t}};
+        \lg@unter{\lg@y-0.62}
+      \fi
+      \def\lg@tmp{stationen}\ifx\lg@form\lg@tmp
+        \ifnum\lg@col>0 \draw[ls-akzent,line width=2pt] ({\lg@x-\lg@w+0.32},\lg@y) -- ({\lg@x-0.32},\lg@y);\fi
+        \fill[ls-seite] (\lg@x,\lg@y) circle (0.32);
+        \draw[ls-akzent,line width={\ifnum\lg@nr=\lg@hv 2.2pt\else 1.3pt\fi}] (\lg@x,\lg@y) circle (0.32);
+        \node[font=\small\bfseries,text=ls-akzent] at (\lg@x,\lg@y) {\lg@nr};
+        \node[anchor=north,align=center,text width={\lg@w cm-0.2cm},inner sep=0pt,text=ls-text,font=\footnotesize] at (\lg@x,\lg@y-0.48)
+          {{\small\bfseries\lg@t}\ifx\lg@u\@empty\else\\[1pt]{\color{ls-grau}\lg@u}\fi\lg@pk};
+      \fi
+      \def\lg@tmp{kasten}\ifx\lg@form\lg@tmp
+        \pgfmathsetmacro{\lg@b}{\lg@w-0.55}%
+        \node[draw=lg@rand,line width=\lg@lw,fill=ls-fond,rounded corners=2pt,minimum width={\lg@b cm},minimum height=0.9cm,
+          align=center,text width={\lg@b cm-0.15cm},inner sep=2pt,font=\footnotesize\bfseries,text=ls-text] at (\lg@x,\lg@y)
+          {{\color{ls-akzent}\lg@nr}\ \lg@t};
+        \ifnum\lg@col>0 \draw[-{Stealth[length=5pt]},ls-grau,line width=0.8pt] ({\lg@x-\lg@w+\lg@b/2+0.06},\lg@y) -- ({\lg@x-\lg@b/2-0.06},\lg@y);\fi
+        \lg@unter{\lg@y-0.6}
+      \fi
+    }
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Mindmap
+\newcommand{\lg@punkte}{\gdef\lg@pk{}\ifx\lg@v\@empty\else
+  \foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pk\expandafter{\expandafter\lg@punkt\expandafter{\lg@p}}}\fi}
+\newcommand{\lg@kopf}{{\small\bfseries\color{ls-akzent}\lg@t}\ifx\lg@q\@empty\else\hskip.5em plus .2em\relax{\color{ls-grau}\lg@q}\fi}
+\newcommand{\lg@ast}{\lg@punkte\lg@kopf\ifx\lg@pk\@empty\else\par\vspace{1pt}\lg@pk\fi}
+\newcommand{\Mindmap}[3][]{%
+  \def\lg@form{kasten}\def\lg@W{14.2}%
+  \pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@n{\lg@c}}%
+  \pgfmathtruncatemacro{\lg@nl}{ceil(\lg@n/2)}\pgfmathtruncatemacro{\lg@nr}{\lg@n-\lg@nl}%
+  \gdef\lg@zeilen{0}\foreach \lg@t/\lg@q/\lg@v in {#3}{\gdef\lg@z{0}\ifx\lg@v\@empty\else\foreach \lg@p [count=\lg@c] in \lg@v {\xdef\lg@z{\lg@c}}\fi
+    \ifnum\lg@z>\lg@zeilen\xdef\lg@zeilen{\lg@z}\fi}%
+  % Höhe jedes Astes messen (Kasten + umbrochene Stichpunkte), je Seite aufsummieren
+  \def\lg@mmgap{12pt}\gdef\lg@Hl{0pt}\gdef\lg@Hr{0pt}%
+  \foreach \lg@t/\lg@q/\lg@v [count=\lg@i from 0] in {#3}{\lg@punkte
+    \setbox\lg@box=\hbox{\parbox[t]{4.2cm}{\footnotesize\lg@kopf}}%
+    \lg@len=\dimexpr\ht\lg@box+\dp\lg@box+10pt\relax
+    \ifx\lg@pk\@empty\else\setbox\lg@box=\hbox{\parbox[t]{4.2cm}{\footnotesize\lg@pk}}%
+      \advance\lg@len by \dimexpr\ht\lg@box+\dp\lg@box+9pt\relax\fi
+    \expandafter\xdef\csname lg@h\lg@i\endcsname{\the\lg@len}%
+    \ifnum\lg@i<\lg@nl\xdef\lg@Hl{\the\dimexpr\lg@Hl+\lg@len+\lg@mmgap\relax}%
+    \else\xdef\lg@Hr{\the\dimexpr\lg@Hr+\lg@len+\lg@mmgap\relax}\fi}%
+  \xdef\lg@yl{\the\dimexpr(\lg@Hl-\lg@mmgap)/2\relax}\xdef\lg@yr{\the\dimexpr(\lg@Hr-\lg@mmgap)/2\relax}%
+  \begin{tikzpicture}
+    \def\lg@tmp{baum}\ifx\lg@form\lg@tmp
+      % Baum: Zentrum oben, Äste als Karten in einer Reihe darunter
+      \pgfmathsetmacro{\lg@w}{\lg@W/\lg@n}%
+      \node[fill=ls-akzent!25!ls-seite,rounded corners=3pt,inner sep=6pt,font=\bfseries,text=ls-text] (lg@m) at (\lg@W/2,0) {#2};
+      \draw[ls-akzent,line width=0.9pt] (lg@m.south) -- (\lg@W/2,-0.75);
+      \draw[ls-akzent,line width=0.9pt] (\lg@w/2,-0.75) -- (\lg@W-\lg@w/2,-0.75);
+      \foreach \lg@t/\lg@q/\lg@v [count=\lg@i from 0] in {#3}{%
+        \pgfmathsetmacro{\lg@x}{\lg@i*\lg@w+\lg@w/2}%
+        \draw[ls-akzent,line width=0.9pt] (\lg@x,-0.75) -- (\lg@x,-1.05);
+        \node[anchor=north,fill=ls-fond,rounded corners=2pt,inner sep=4pt,text width={\lg@w cm-0.35cm},align=left,
+          font=\footnotesize,text=ls-text] at (\lg@x,-1.05) {\let\lg@qq\lg@q\def\lg@q{}\lg@ast\ifx\lg@qq\@empty\else\par{\color{ls-grau}\lg@qq}\fi};}
+    \else
+      \node[circle,fill=ls-akzent!25!ls-seite,minimum size=1.7cm,inner sep=2pt,font=\bfseries,text=ls-text,align=center] (lg@m) at (\lg@W/2,0) {#2};
+      \foreach \lg@t/\lg@q/\lg@v [count=\lg@i from 0] in {#3}{%
+        \ifnum\lg@i<\lg@nl\def\lg@seite{-1}\pgfmathsetmacro{\lg@j}{\lg@i}\pgfmathsetmacro{\lg@k}{\lg@nl}%
+        \else\def\lg@seite{1}\pgfmathsetmacro{\lg@j}{\lg@i-\lg@nl}\pgfmathsetmacro{\lg@k}{\lg@nr}\fi
+        \pgfmathsetmacro{\lg@gap}{0.95+0.5*\lg@zeilen}%
+        \pgfmathsetmacro{\lg@y}{(\lg@k-1)/2*\lg@gap-\lg@j*\lg@gap}%
+        \ifnum\lg@seite<0 \def\lg@an{east}\def\lg@al{right}\else\def\lg@an{west}\def\lg@al{left}\fi
+        \def\lg@tmp{frei}\ifx\lg@form\lg@tmp
+          % frei: nur Text an einer Linie, kein Kasten
+          \pgfmathsetmacro{\lg@x}{\lg@W/2+\lg@seite*2.3}%
+          \node[anchor=\lg@an,align=\lg@al,text width=4.4cm,inner sep=2pt,font=\footnotesize,text=ls-text] (lg@b\lg@i) at (\lg@x,\lg@y) {\lg@ast};
+          \draw[ls-akzent,line width=0.8pt] (lg@m) -- (\lg@x,\lg@y);
+          \fill[ls-akzent] (\lg@x,\lg@y) circle (1.6pt);
+        \else
+          % kasten: nur die Überschrift im Kasten, Stichpunkte darunter auf dem Seitenhintergrund (bündig)
+          \lg@punkte
+          \pgfmathsetmacro{\lg@x}{\lg@W/2+\lg@seite*2.45}%
+          \ifnum\lg@seite<0 \let\lg@yk\lg@yl\else\let\lg@yk\lg@yr\fi
+          \ifnum\lg@seite<0 \def\lg@an{north east}\else\def\lg@an{north west}\fi
+          \node[anchor=\lg@an,align=left,text width=4.2cm,fill=ls-fond,rounded corners=2pt,inner sep=5pt,font=\footnotesize,text=ls-text]
+            (lg@b\lg@i) at (\lg@x cm,\lg@yk) {\lg@kopf};
+          \ifx\lg@pk\@empty\else
+          \node[anchor=north west,align=left,text width=4.2cm,lg punkte,font=\footnotesize,text=ls-text]
+            at ([yshift=-3pt]lg@b\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi
+          \ifnum\lg@seite<0 \xdef\lg@yl{\the\dimexpr\lg@yl-\csname lg@h\lg@i\endcsname-\lg@mmgap\relax}%
+          \else\xdef\lg@yr{\the\dimexpr\lg@yr-\csname lg@h\lg@i\endcsname-\lg@mmgap\relax}\fi
+          \ifnum\lg@seite<0 \def\lg@an{east}\else\def\lg@an{west}\fi
+          \pgfmathsetmacro{\lg@o}{\lg@seite<0?180:0}\pgfmathsetmacro{\lg@e}{\lg@seite<0?0:180}%
+          \draw[ls-akzent,line width=0.8pt] (lg@m) to[out=\lg@o,in=\lg@e] (lg@b\lg@i.\lg@an);
+        \fi}
+    \fi
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Prüfschema
+% Jede Frage und jedes Ergebnis: Überschrift im Kasten, optionale Stichpunkte darunter auf dem Seitengrund.
+\tikzset{lg ja/.style={font=\scriptsize\bfseries,text=ls-akzent,fill=ls-seite,inner sep=1.5pt},
+         lg nein/.style={font=\scriptsize\bfseries,text=ls-grau,fill=ls-seite,inner sep=1.5pt}}
+\newcommand{\lg@ton}{\def\lg@tmp{warn}\ifx\lg@c\lg@tmp\colorlet{lg@tc}{ls-warn}\else
+  \def\lg@tmp{akzent}\ifx\lg@c\lg@tmp\colorlet{lg@tc}{ls-akzent}\else\colorlet{lg@tc}{ls-text}\fi\fi}
+\newcommand{\lg@liste}[2]{\gdef#1{}\ifx#2\@empty\else
+  \foreach \lg@p in #2 {\expandafter\gappto\expandafter#1\expandafter{\expandafter\lg@punkt\expandafter{\lg@p}}}\fi}
+\newcommand{\lg@zahl}[2]{\gdef#1{0}\ifx#2\@empty\else\foreach \lg@p [count=\lg@cc] in #2 {\xdef#1{\lg@cc}}\fi}
+\newcommand{\Pruefschema}[3][]{%
+  \pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@n{\lg@cc}}%
+  \begin{tikzpicture}
+    \gdef\lg@yy{0pt}%
+    \foreach \lg@t/\lg@q/\lg@v/\lg@e/\lg@c/\lg@w [count=\lg@i from 1] in {#2}{\lg@ton
+      \lg@liste\lg@pk\lg@v \lg@liste\lg@pe\lg@w
+      \lg@zahl\lg@za\lg@v \lg@zahl\lg@zb\lg@w
+      \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=7.6cm,align=left,font=\footnotesize,text=ls-text]
+        (lg@q\lg@i) at (0.45cm,\lg@yy) {\lg@t\ifx\lg@q\@empty\else\hfill{\color{ls-grau}\lg@q}\fi};
+      \coordinate (lg@pq\lg@i) at (lg@q\lg@i.south);
+      \ifx\lg@pk\@empty\else
+        \node[anchor=north west,align=left,text width=7.6cm,lg punkte,font=\footnotesize,text=ls-text]
+          (lg@pq\lg@i) at ([yshift=-3pt]lg@q\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi
+      \node[anchor=west,draw=lg@tc,line width=0.9pt,rounded corners=2pt,inner sep=5pt,text width=3.9cm,
+        font=\small\bfseries,text=lg@tc,align=left] (lg@o\lg@i) at ([xshift=1.2cm]lg@q\lg@i.east) {\lg@e};
+      \coordinate (lg@pe\lg@i) at (lg@o\lg@i.south);
+      \ifx\lg@pe\@empty\else
+        \node[anchor=north west,align=left,text width=3.9cm,lg punkte,font=\footnotesize,text=ls-text]
+          (lg@pe\lg@i) at ([yshift=-3pt]lg@o\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pe};\fi
+      \draw[-{Stealth[length=5pt]},ls-akzent,line width=0.9pt] (lg@q\lg@i.east) -- (lg@o\lg@i.west) node[lg ja,midway] {ja};
+      \ifnum\lg@i>1 \pgfmathtruncatemacro{\lg@h}{\lg@i-1}%
+        \draw[-{Stealth[length=5pt]},ls-grau,line width=0.8pt] (lg@q\lg@h.west) -- ++(-0.25,0) |- (lg@q\lg@i.west);\fi
+      % nächste Zeile: unter dem tiefsten Teil (Frage, Ergebnis oder deren Stichpunkte), fester Abstand
+      \pgfextracty{\lg@len}{\pgfpointanchor{lg@pq\lg@i}{south}}\edef\lg@ya{\the\lg@len}%
+      \pgfextracty{\lg@len}{\pgfpointanchor{lg@pe\lg@i}{south}}\ifdim\lg@len<\lg@ya\edef\lg@ya{\the\lg@len}\fi
+      \pgfextracty{\lg@len}{\pgfpointanchor{lg@o\lg@i}{south}}\ifdim\lg@len<\lg@ya\edef\lg@ya{\the\lg@len}\fi
+      \xdef\lg@yy{\the\dimexpr\lg@ya-16pt\relax}%
+    }
+    \node[anchor=north west,draw=ls-linie,rounded corners=2pt,inner sep=5pt,font=\small\bfseries,text=ls-grau] (lg@ende) at (0.45cm,\lg@yy) {#3};
+    \draw[-{Stealth[length=5pt]},ls-grau,line width=0.8pt] (lg@q\lg@n.west) -- ++(-0.25,0) |- (lg@ende.west);
+    \node[lg nein,anchor=south,rotate=90] at (0.15,-0.75) {nein};
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Zeitstrahl
+% Jeder Eintrag: Datum (Messing), Überschrift im Kasten, optionale Stichpunkte darunter auf dem Seitengrund.
+\newcommand{\lg@zkopf}{{\small\bfseries\strut\lg@t}}
+\newcommand{\lg@zpunkt}[1]{\fill[ls-seite] (#1) circle (4pt);\fill[ls-akzent] (#1) circle (2.6pt);
+  \ifnum\lg@i=\lg@hv\relax\draw[ls-akzent,line width=0.9pt] (#1) circle (5.5pt);\fi}
+\newcommand{\Zeitstrahl}[2][]{%
+  \def\lg@form{mitte}\def\lg@hv{0}\def\lg@W{14.2}\pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@n{\lg@cc}}%
+  \begin{tikzpicture}
+    \def\lg@tmp{mitte}\ifx\lg@form\lg@tmp
+      % mitte: Linie senkrecht in der Mitte, Einträge abwechselnd links/rechts und versetzt (wie Fähnchen);
+      % jede Seite rutscht unter ihren eigenen letzten Eintrag, und jeder Eintrag liegt tiefer als der vorige.
+      \pgfmathsetmacro{\lg@mx}{\lg@W/2}\def\lg@bw{5.8cm}%
+      \gdef\lg@yl{0pt}\gdef\lg@yr{0pt}\gdef\lg@yt{14pt}%
+      \foreach \lg@q/\lg@t/\lg@v [count=\lg@i from 1] in {#2}{\lg@punkte
+        \pgfmathtruncatemacro{\lg@ob}{mod(\lg@i,2)}%
+        \ifnum\lg@ob=1 \let\lg@ys\lg@yl\else\let\lg@ys\lg@yr\fi
+        \edef\lg@y{\the\dimexpr\lg@yt-26pt\relax}\ifdim\lg@ys<\lg@y\edef\lg@y{\lg@ys}\fi
+        \ifnum\lg@ob=1
+          \node[anchor=north east,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
+            (lg@z\lg@i) at (\lg@mx cm-0.8cm,\lg@y) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
+          \draw[ls-akzent,line width=0.9pt,-{Stealth[length=5pt]},shorten <=5pt,shorten >=1pt] (lg@z\lg@i.east -| \lg@mx,0) -- (lg@z\lg@i.east);
+        \else
+          \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
+            (lg@z\lg@i) at (\lg@mx cm+0.8cm,\lg@y) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
+          \draw[ls-akzent,line width=0.9pt,-{Stealth[length=5pt]},shorten <=5pt,shorten >=1pt] (lg@z\lg@i.west -| \lg@mx,0) -- (lg@z\lg@i.west);
+        \fi
+        \coordinate (lg@zd\lg@i) at (lg@z\lg@i.west -| \lg@mx,0);
+        \xdef\lg@yt{\lg@y}%
+        \coordinate (lg@zp\lg@i) at (lg@z\lg@i.south);
+        \ifx\lg@pk\@empty\else
+          \node[anchor=north west,align=left,text width=\lg@bw,lg punkte,font=\footnotesize,text=ls-text]
+            (lg@zp\lg@i) at ([yshift=-3pt]lg@z\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi
+        \pgfextracty{\lg@len}{\pgfpointanchor{lg@zp\lg@i}{south}}%
+        \ifnum\lg@ob=1 \xdef\lg@yl{\the\dimexpr\lg@len-12pt\relax}\else\xdef\lg@yr{\the\dimexpr\lg@len-12pt\relax}\fi}
+      \ifdim\lg@yl<\lg@yr\edef\lg@y{\lg@yl}\else\edef\lg@y{\lg@yr}\fi
+      \draw[ls-linie,line width=1.2pt,-{Stealth[length=7pt]}] (\lg@mx,0.2) -- (\lg@mx cm,\lg@y);
+      \foreach \lg@i in {1,...,\lg@n}{\lg@zpunkt{lg@zd\lg@i}}
+    \else\def\lg@tmp{senkrecht}\ifx\lg@form\lg@tmp
+      % senkrecht: Datum in der Randspalte links, Linie, Kästen rechts; Abstand nach echter Höhe
+      \gdef\lg@yy{0pt}%
+      \foreach \lg@q/\lg@t/\lg@v [count=\lg@i from 1] in {#2}{\lg@punkte
+        \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=10.4cm,align=left,font=\footnotesize,text=ls-text]
+          (lg@z\lg@i) at (2.75cm,\lg@yy) {\lg@zkopf};
+        \node[anchor=east,font=\small\bfseries,text=ls-akzent,inner sep=0pt] at (lg@z\lg@i.west -| 1.95,0) {\lg@q};
+        \coordinate (lg@zd\lg@i) at (lg@z\lg@i.west -| 2.35,0);
+        \coordinate (lg@zp\lg@i) at (lg@z\lg@i.south);
+        \ifx\lg@pk\@empty\else
+          \node[anchor=north west,align=left,text width=10.4cm,lg punkte,font=\footnotesize,text=ls-text]
+            (lg@zp\lg@i) at ([yshift=-3pt]lg@z\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi
+        \pgfextracty{\lg@len}{\pgfpointanchor{lg@zp\lg@i}{south}}%
+        \xdef\lg@yy{\the\dimexpr\lg@len-14pt\relax}}
+      \draw[ls-linie,line width=1.2pt] (2.35,0) -- (2.35cm,\lg@yy+8pt);
+      \foreach \lg@i in {1,...,\lg@n}{\lg@zpunkt{lg@zd\lg@i}}
+    \else
+      \pgfmathsetmacro{\lg@w}{\lg@W/\lg@n}%
+      \def\lg@tmp{wechsel}\ifx\lg@form\lg@tmp\pgfmathsetmacro{\lg@w}{2*\lg@W/(\lg@n+1)-0.1}\fi
+      \draw[ls-linie,line width=1.2pt,-{Stealth[length=7pt]}] (0,0) -- (\lg@W+0.3,0);
+      \foreach \lg@q/\lg@t/\lg@v [count=\lg@i from 1] in {#2}{\lg@punkte
+        \def\lg@tmp{wechsel}\ifx\lg@form\lg@tmp
+          % wechsel: abwechselnd oben/unten wie Fähnchen: Stiel an der linken Kante, Datum im Kasten
+          \pgfmathsetmacro{\lg@x}{(\lg@i-1)*\lg@W/(\lg@n+1)+0.15}\pgfmathtruncatemacro{\lg@ob}{mod(\lg@i,2)}%
+          \ifnum\lg@ob=1
+            % oben: erst die Stichpunkte direkt über der Linie, darauf der Kasten (exakt, ohne Schätzung)
+            \coordinate (lg@zb) at (\lg@x,0.3);
+            \ifx\lg@pk\@empty\else
+              \node[anchor=south west,align=left,text width={\lg@w cm-0.5cm},lg punkte,font=\footnotesize,text=ls-text]
+                (lg@zpk) at (\lg@x,0.3) {\lg@pk};
+              \coordinate (lg@zb) at ([yshift=3pt]lg@zpk.north west);\fi
+            \node[anchor=south west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+              (lg@z\lg@i) at (lg@zb) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
+          \else
+            \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+              (lg@z\lg@i) at (\lg@x,-0.3) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
+          \fi
+          \draw[ls-linie,line width=0.8pt] (\lg@x,0) -- (lg@z\lg@i.\ifnum\lg@ob=1 north\else south\fi\space west);
+          \lg@zpunkt{\lg@x,0}
+          \ifnum\lg@ob=0 \ifx\lg@pk\@empty\else
+            \node[anchor=north west,align=left,text width={\lg@w cm-0.5cm},lg punkte,font=\footnotesize,text=ls-text]
+              at ([yshift=-3pt]lg@z\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi\fi
+        \else
+          % linie: Datum über der Linie, Kasten und Stichpunkte darunter, gleiche Spaltenbreite
+          \pgfmathsetmacro{\lg@x}{(\lg@i-0.5)*\lg@w}%
+          \node[anchor=south,font=\small\bfseries,text=ls-akzent,inner sep=0pt] at (\lg@x,0.25) {\lg@q};
+          \lg@zpunkt{\lg@x,0}
+          \node[anchor=north,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+            (lg@z\lg@i) at (\lg@x,-0.3) {\lg@zkopf};
+          \ifx\lg@pk\@empty\else
+            \node[anchor=north west,align=left,text width={\lg@w cm-0.5cm},lg punkte,font=\footnotesize,text=ls-text]
+              at ([yshift=-3pt]lg@z\lg@i.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\fi
+        \fi}
+    \fi
+    \fi
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Vergleich
+% Zeilenhöhe = höchste Zelle der Zeile (gemessen), nichts überlappt.
+\newcommand{\lg@tief}[1]{\pgfextracty{\lg@len}{\pgfpointanchor{#1}{south}}\ifdim\lg@len<\lg@ya\xdef\lg@ya{\the\lg@len}\fi}
+\newcommand{\Vergleich}[3][]{%
+  \def\lg@form{tabelle}\def\lg@W{14.2}\pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@m{\lg@cc}}%
+  \def\lg@tmp{gegenueber}\ifx\lg@form\lg@tmp\def\lg@xo{0}\else
+  \def\lg@tmp{karten}\ifx\lg@form\lg@tmp\def\lg@xo{0}\else\def\lg@xo{2.9}\fi\fi
+  \pgfmathsetmacro{\lg@cw}{(\lg@W-\lg@xo)/\lg@m}%
+  \def\lg@tmp{gegenueber}\ifx\lg@form\lg@tmp\def\lg@kw{4.6cm}\else\edef\lg@kw{\the\dimexpr\lg@cw cm-0.3cm-10pt\relax}\fi
+  \gdef\lg@hh{0pt}\foreach \lg@t/\lg@q/\lg@v in {#2}{\setbox\lg@box=\hbox{\parbox[t]{\lg@kw}{\footnotesize\lg@kopf}}%
+    \ifdim\dimexpr\ht\lg@box+\dp\lg@box\relax>\lg@hh\xdef\lg@hh{\the\dimexpr\ht\lg@box+\dp\lg@box\relax}\fi}%
+  \def\lg@kopfv{\parbox[t][\lg@hh][t]{\linewidth}{\ifx\lg@al\lg@rechts\raggedleft\else\raggedright\fi\lg@kopf}}\def\lg@rechts{right}\def\lg@al{left}%
+  \begin{tikzpicture}
+    \def\lg@tmp{gegenueber}\ifx\lg@form\lg@tmp
+      % gegenüber: zwei Spalten gespiegelt, Merkmal als Mitte
+      \pgfmathsetmacro{\lg@mx}{\lg@W/2}%
+      \gdef\lg@ya{0pt}%
+      \foreach \lg@t/\lg@q/\lg@v [count=\lg@j from 1] in {#2}{\lg@punkte
+        \ifnum\lg@j=1 \def\lg@an{north east}\pgfmathsetmacro{\lg@xx}{\lg@mx-1.25}\def\lg@al{right}\else\def\lg@an{north west}\pgfmathsetmacro{\lg@xx}{\lg@mx+1.25}\def\lg@al{left}\fi
+        \node[anchor=\lg@an,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=4.6cm,align=\lg@al,font=\footnotesize,text=ls-text]
+          (lg@h\lg@j) at (\lg@xx cm,0) {\lg@kopfv};\lg@tief{lg@h\lg@j}
+        \ifx\lg@pk\@empty\else
+          \node[anchor=\lg@an,align=left,text width=4.6cm,lg punkte,font=\footnotesize,text=ls-text]
+            (lg@hp\lg@j) at ([yshift=-3pt]lg@h\lg@j.south \ifnum\lg@j=1 east\else west\fi) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\lg@tief{lg@hp\lg@j}\fi}
+      \node[font=\small\bfseries,text=ls-akzent] at (\lg@mx,-0.45) {vs.};
+      \xdef\lg@yy{\the\dimexpr\lg@ya-12pt\relax}%
+      \foreach \lg@t/\lg@v [count=\lg@i from 1] in {#3}{%
+        \xdef\lg@ya{\lg@yy}%
+        \node[anchor=north,fill=ls-akzent!22!ls-seite,rounded corners=6pt,inner sep=3pt,text width=2.1cm,align=center,font=\scriptsize\bfseries,text=ls-text]
+          (lg@r\lg@i) at (\lg@mx cm,\lg@yy) {\lg@t};\lg@tief{lg@r\lg@i}
+        \foreach \lg@w [count=\lg@j from 1] in \lg@v {%
+          \ifnum\lg@j=1 \def\lg@an{north east}\pgfmathsetmacro{\lg@xx}{\lg@mx-1.25}\def\lg@al{right}\else\def\lg@an{north west}\pgfmathsetmacro{\lg@xx}{\lg@mx+1.25}\def\lg@al{left}\fi
+          \node[anchor=\lg@an,align=\lg@al,text width=4.6cm,inner xsep=5pt,inner ysep=2pt,font=\footnotesize,text=ls-text]
+            (lg@c) at (\lg@xx cm,\lg@yy) {\lg@w};\lg@tief{lg@c}}
+        \xdef\lg@yy{\the\dimexpr\lg@ya-9pt\relax}}
+    \else
+      % Kopfzeile: Spaltenüberschriften im Kasten, Stichpunkte darunter
+      \gdef\lg@ya{0pt}%
+      \foreach \lg@t/\lg@q/\lg@v [count=\lg@j from 1] in {#2}{\lg@punkte
+        \pgfmathsetmacro{\lg@xx}{\lg@xo+(\lg@j-1)*\lg@cw}%
+        \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@cw cm-0.3cm-10pt},align=left,font=\footnotesize,text=ls-text]
+          (lg@h\lg@j) at (\lg@xx cm,0) {\lg@kopfv};\lg@tief{lg@h\lg@j}
+        \ifx\lg@pk\@empty\else
+          \node[anchor=north west,align=left,text width={\lg@cw cm-0.3cm-10pt},lg punkte,font=\footnotesize,text=ls-text]
+            (lg@hp\lg@j) at ([yshift=-3pt]lg@h\lg@j.south west) {\vspace*{-\parskip}\vspace*{-4pt}\lg@pk};\lg@tief{lg@hp\lg@j}\fi}
+      \xdef\lg@yy{\the\dimexpr\lg@ya-10pt\relax}%
+      \foreach \lg@t/\lg@v [count=\lg@i from 1] in {#3}{%
+        \xdef\lg@ya{\lg@yy}%
+        \def\lg@tmp{karten}\ifx\lg@form\lg@tmp\else
+          \node[anchor=north east,align=right,text width=2.55cm,inner xsep=0pt,inner ysep=2pt,font=\footnotesize\bfseries,text=ls-grau]
+            (lg@r\lg@i) at (2.6cm,\lg@yy) {\lg@t};\lg@tief{lg@r\lg@i}\fi
+        \foreach \lg@w [count=\lg@j from 1] in \lg@v {%
+          \pgfmathsetmacro{\lg@xx}{\lg@xo+(\lg@j-1)*\lg@cw}%
+          \node[anchor=north west,align=left,text width={\lg@cw cm-0.3cm-10pt},inner xsep=5pt,inner ysep=2pt,font=\footnotesize,text=ls-text]
+            (lg@c) at (\lg@xx cm,\lg@yy) {\def\lg@tmp{karten}\ifx\lg@form\lg@tmp{\scriptsize\bfseries\color{ls-grau}\lg@t}\\\fi\lg@w};\lg@tief{lg@c}}
+        \xdef\lg@yy{\the\dimexpr\lg@ya-5pt\relax}%
+        \def\lg@tmp{karten}\ifx\lg@form\lg@tmp\else
+          \draw[ls-linie,line width=0.5pt] (0,\lg@yy) -- (\lg@W-0.3,\lg@yy);\fi
+        \xdef\lg@yy{\the\dimexpr\lg@yy-5pt\relax}}
+      \def\lg@tmp{karten}\ifx\lg@form\lg@tmp
+        \begin{pgfonlayer}{lg@hinten}
+        \foreach \lg@j in {1,...,\lg@m}{\pgfmathsetmacro{\lg@xx}{\lg@xo+(\lg@j-1)*\lg@cw}%
+          \fill[ls-fond!45!ls-seite,rounded corners=3pt] (\lg@xx-0.08,0.08) rectangle (\lg@xx cm+\lg@cw cm-0.22cm,\lg@yy);}
+        \end{pgfonlayer}\fi
+    \fi
+  \end{tikzpicture}}
+\endinput
