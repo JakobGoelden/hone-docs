@@ -27,6 +27,11 @@
 \RequirePackage{tikz,etoolbox,graphicx}
 \usetikzlibrary{arrows.meta,shapes.symbols,shapes.geometric}
 \pgfdeclarelayer{lg@hinten}\pgfsetlayers{lg@hinten,main}
+% Ohne lern-schlicht (z. B. lern-cheatsheet): neutrale Farben für weißes Papier, sonst gelten die Farben des Stils.
+\AtBeginDocument{%
+  \providecolor{ls-seite}{HTML}{FFFFFF}\providecolor{ls-text}{HTML}{1B1F24}\providecolor{ls-grau}{HTML}{6A737D}%
+  \providecolor{ls-akzent}{HTML}{1F6FB2}\providecolor{ls-warn}{HTML}{C0392B}%
+  \providecolor{ls-linie}{HTML}{C9D1D9}\providecolor{ls-fond}{HTML}{EEF2F6}}
 % Stichpunkte unter einer Überschrift: gestrichelter Rahmen über die volle Kastenbreite, Fläche in Kastenfarbe (halb transparent)
 \tikzset{lg punkte/.style={draw=ls-linie,dashed,dash pattern=on 2pt off 1.5pt,line width=0.5pt,fill=ls-fond,fill opacity=0.5,text opacity=1,
   rounded corners=2pt,inner xsep=5pt,inner ysep=4pt}}
