@@ -33,7 +33,7 @@ Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `t
 | Grafik | Befehl |
 | --- | --- |
 | Kreislauf | `\Kreislauf{Nabe}{Titel/Untertitel, …}` |
-| Pyramide / Schichten | `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`, `form=balken` |
+| Pyramide / Schichten | `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`, `form=schichten` |
 | Prozess | `\Prozess[hervor=n]{Titel/Untertitel/{Punkte}, …}` |
 | Mindmap | `\Mindmap{Zentrum}{Titel/Kopf/{Punkte}, …}` |
 | Prüfschema | `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` |

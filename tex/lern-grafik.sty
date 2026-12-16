@@ -21,7 +21,7 @@
 %   \Vergleich[Optionen]{Titel/Kopf/{Punkte}, ...}{Merkmal/{Wert, Wert, ...}, ...}
 %     Spalten = erste Liste (Überschrift im Kasten, Kopf grau, Stichpunkte optional); Zeilen = Merkmale.
 %     Ein Wert mit Komma kommt in {...}. Optionen: form=tabelle|karten|gegenueber (nur 2 Spalten).
-%     Pyramide-Optionen: form=trapez|balken|nummer, spitze=warn (oberste Stufe in Warnfarbe), breite=<cm>, notiz=<cm>
+%     Pyramide-Optionen: form=trapez|balken|nummer|schichten (gleich breite Balken, keine Rangfolge), spitze=warn (oberste Stufe in Warnfarbe), breite=<cm>, notiz=<cm>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -79,17 +79,27 @@
   \end{tikzpicture}}
 % ---------------------------------------------------------------- Pyramide
 \newcommand{\Pyramide}[2][]{%
-  \def\lg@form{trapez}\def\lg@spitze{}\def\lg@W{6.4}\def\lg@N{6.2}%
+  \def\lg@form{trapez}\def\lg@spitze{}\def\lg@W{6.4}\def\lg@N{6.2}\def\lg@sch{0}%
   \pgfkeys{/lerngrafik,#1}%
+  \def\lg@tmp{schichten}\ifx\lg@form\lg@tmp\def\lg@form{balken}\def\lg@sch{1}\fi
   \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
   \def\lg@hh{0.95}\pgfmathsetmacro{\lg@Y}{\lg@n*\lg@hh+1.5}% Höhe der (gedachten) Spitze
+  % Lange Namen: Pyramide so breit machen, dass jeder Titel in seine Stufe passt
+  \foreach \lg@t/\lg@u/\lg@q/\lg@v [count=\lg@i from 0] in {#2}{%
+    \setbox\lg@box=\hbox{\small\bfseries\lg@t}\lg@len=\wd\lg@box
+    \setbox\lg@box=\hbox{\scriptsize\lg@u}\ifdim\wd\lg@box>\lg@len\lg@len=\wd\lg@box\fi
+    \pgfmathsetmacro{\lg@ym}{(\lg@n-1-\lg@i+0.5)*\lg@hh}%
+    \def\lg@tmp{balken}\ifx\lg@form\lg@tmp\pgfmathsetmacro{\lg@f}{\lg@sch>0?1:0.45+0.55*\lg@i/max(\lg@n-1,1)}%
+    \else\pgfmathsetmacro{\lg@f}{1-\lg@ym/\lg@Y}\fi
+    \pgfmathsetmacro{\lg@w}{(\lg@len/28.4527+0.5)/\lg@f}%
+    \pgfmathparse{\lg@w>\lg@W?1:0}\ifnum\pgfmathresult=1 \xdef\lg@W{\lg@w}\fi}%
     \begin{tikzpicture}
     \foreach \lg@t/\lg@u/\lg@q/\lg@v [count=\lg@i from 0] in {#2}{%
       \pgfmathsetmacro{\lg@yb}{(\lg@n-1-\lg@i)*\lg@hh}\pgfmathsetmacro{\lg@yt}{\lg@yb+\lg@hh}%
       \pgfmathsetmacro{\lg@ym}{\lg@yb+\lg@hh/2}%
       \pgfmathsetmacro{\lg@wb}{\lg@W/2*(1-\lg@yb/\lg@Y)}\pgfmathsetmacro{\lg@wt}{\lg@W/2*(1-\lg@yt/\lg@Y)}%
       \pgfmathsetmacro{\lg@wm}{\lg@W/2*(1-\lg@ym/\lg@Y)}%
-      \pgfmathsetmacro{\lg@wr}{\lg@W/2*(0.45+0.55*\lg@i/max(\lg@n-1,1))}% Balken: halbe Breite
+      \pgfmathsetmacro{\lg@wr}{\lg@sch>0?\lg@W/2:\lg@W/2*(0.45+0.55*\lg@i/max(\lg@n-1,1))}% Balken: halbe Breite (schichten: alle gleich)
       \pgfmathtruncatemacro{\lg@p}{4+(\lg@n-1-\lg@i)*22/max(\lg@n-1,1)}% unten blass, oben kräftig
       \ifnum\lg@i=0 \ifx\lg@spitze\@empty\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\else\colorlet{lg@f}{ls-warn!55!ls-fond}\fi
       \else\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\fi

@@ -24,7 +24,7 @@ Merkt sich der Nutzer einen Lieblingsstil (Memory, CLAUDE.md), den nehmen.
 ## Grafiken: immer `lern-grafik` (ohne Nachfrage)
 Jedes Lern-PDF lädt nach `lern-schlicht` auch `\usepackage{lern-grafik}` und nutzt die festen Typen, statt TikZ neu zu bauen (einheitlich, spart Tokens). Optionen stehen oben in `tex/lern-grafik.sty`. Läuft in jedem Stil (Modern, Modern hell, Luxe, Cozy nehmen ihre Farben; im Cheatsheet neutrale Farben, Grafik bei Bedarf mit `\resizebox{\linewidth}{!}{…}` auf Spaltenbreite).
 - Kreislauf (Zyklen, PDCA, NIST CSF): `\Kreislauf{Nabe}{Titel/Untertitel, …}`
-- Stufen/Hierarchie (Risikoklassen): `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`; Schichten (Zero Trust, OSI): `form=balken`
+- Stufen/Hierarchie (Risikoklassen): `\Pyramide[spitze=warn]{Titel/Untertitel/Kopf/Notiz, …}`; Schichten ohne Rangfolge (Gesetze, OSI): `form=schichten`
 - Ablauf/Schritte: `\Prozess[hervor=<Nr.>]{Titel/Untertitel/{Punkt, Punkt}, …}` (bricht nach 6 um, Schrift nie kleiner als footnotesize)
 - Begriff mit Teilen: `\Mindmap{Zentrum}{Titel/Kopf/{Punkte}, …}`
 - Ja/Nein-Prüfung: `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` (Ton warn|akzent|leer)
