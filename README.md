@@ -9,6 +9,19 @@ Ruhige LaTeX-Vorlagen für Lernzettel und ein [Claude Code](https://claude.com/c
 
 Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Grafiktypen).
 
+## Grafiktypen
+
+| | |
+| --- | --- |
+| **Kreislauf** ![Kreislauf](beispiele/grafiken/1-kreislauf.png) | **Pyramide** ![Pyramide](beispiele/grafiken/2-pyramide.png) |
+| **Prozess** ![Prozess](beispiele/grafiken/3-prozess.png) | **Mindmap** ![Mindmap](beispiele/grafiken/4-mindmap.png) |
+| **Prüfschema** ![Prüfschema](beispiele/grafiken/5-pruefschema.png) | **Zeitstrahl** ![Zeitstrahl](beispiele/grafiken/6-zeitstrahl.png) |
+| **Vergleich** ![Vergleich](beispiele/grafiken/7-vergleich.png) | **Vergleich, zwei Seiten** ![Vergleich zwei](beispiele/grafiken/7b-vergleich-zwei.png) |
+
+Dieselben Grafiken in Cozy, Modern und Modern hell (die Farben kommen aus dem Stil):
+
+![Stile](beispiele/grafiken/stile.png)
+
 ## Installation
 ```bash
 git clone https://github.com/JakobGoelden/lerndokument-skill.git
