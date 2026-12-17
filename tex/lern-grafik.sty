@@ -38,7 +38,8 @@
   \providecolor{ls-seite}{HTML}{FFFFFF}\providecolor{ls-text}{HTML}{1B1F24}\providecolor{ls-grau}{HTML}{6A737D}%
   \providecolor{ls-akzent}{HTML}{1F6FB2}\providecolor{ls-warn}{HTML}{C0392B}%
   \providecolor{ls-linie}{HTML}{C9D1D9}\providecolor{ls-fond}{HTML}{EEF2F6}}
-% Stichpunkte unter einer Überschrift: gestrichelter Rahmen über die volle Kastenbreite, Fläche in Kastenfarbe (halb transparent)
+% Stichpunkte unter einer Überschrift: gestrichelter Rahmen über die volle Kastenbreite (immer exakt so breit wie
+% Überschrift, Pfeil oder Kasten darüber: text width = Kastenbreite - 2*5pt Innenabstand - 0.5pt Linie), Fläche in Kastenfarbe (halb transparent)
 \tikzset{lg punkte/.style={draw=ls-linie,dashed,dash pattern=on 2pt off 1.5pt,line width=0.5pt,fill=ls-fond,fill opacity=0.5,text opacity=1,
   rounded corners=2pt,inner xsep=5pt,inner ysep=4pt}}
 
@@ -149,7 +150,7 @@
 \newcommand{\lg@fit}[1]{{\lg@fs#1}}
 \newcommand{\lg@punkt}[1]{\par{\raggedright\color{ls-text}\hangindent=0.8em\hangafter=1\makebox[0.8em][l]{\color{ls-akzent}\textbullet}#1\par}}
 \newcommand{\lg@unter}[1]{\node[anchor=north,align=center,text width={\lg@w cm-0.3cm},font=\footnotesize,text=ls-grau,inner sep=0pt,
-  /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@w cm-0.3cm-10pt}}\fi}]
+  /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@pkb-10pt-0.5pt}}\fi}]
   at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
 \newcommand{\Prozess}[2][]{%
   \def\lg@form{kette}\def\lg@W{14.2}\def\lg@pr{6}\def\lg@hv{0}%
@@ -175,7 +176,7 @@
         \node[signal,signal to=east,signal from=west,signal pointer angle=125,draw=lg@rand,line width=\lg@lw,fill=ls-fond,
           minimum width={\lg@w cm-0.06cm},minimum height=0.95cm,inner sep=1pt,text=ls-text,text height=1.6ex,text depth=0.45ex]
           at (\lg@x,\lg@y) {\lg@fit{{\color{ls-akzent}\lg@nr}\ \lg@t}};
-        \lg@unter{\lg@y-0.62}
+        \def\lg@pkb{\lg@w cm-0.06cm}\lg@unter{\lg@y-0.62}
       \fi
       \def\lg@tmp{stationen}\ifx\lg@form\lg@tmp
         \ifnum\lg@col>0 \draw[ls-akzent,line width=2pt] ({\lg@x-\lg@w+0.32},\lg@y) -- ({\lg@x-0.32},\lg@y);\fi
@@ -191,7 +192,7 @@
           align=center,text width={\lg@b cm-0.15cm},inner sep=2pt,font=\footnotesize\bfseries,text=ls-text] at (\lg@x,\lg@y)
           {{\color{ls-akzent}\lg@nr}\ \lg@t};
         \ifnum\lg@col>0 \draw[-{Stealth[length=5pt]},ls-grau,line width=0.8pt] ({\lg@x-\lg@w+\lg@b/2+0.06},\lg@y) -- ({\lg@x-\lg@b/2-0.06},\lg@y);\fi
-        \lg@unter{\lg@y-0.6}
+        \def\lg@pkb{\lg@b cm}\lg@unter{\lg@y-0.6}
       \fi
     }
   \end{tikzpicture}}
