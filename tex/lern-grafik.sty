@@ -31,6 +31,10 @@
 %   \Rad[hervor={1,3,5}, ring=<cm>, nabe=<cm>]{Zentrum//{Zeile, Zeile}}{Titel/Kopf/{Zeile, Zeile}/Farbe, ...}
 %     Farbrad (z. B. InfoSec Wheel): gleich große Segmente im Uhrzeigersinn ab oben, Nabe in der Mitte.
 %     Farbe optional (HTML-Code ohne #, leer = Akzent). hervor = Segmente, die weiter nach außen ragen (gleiche Richtung).
+%   \lgPfeil[<Pfeilstil>]{von}{nach}{Text}[<Lage: above|below|left|right>][<Textfarbe>]
+%     Pfeil zwischen zwei Knoten mit Beschriftung. Beim Bauen wird geprüft, ob der Text einen Kasten berührt:
+%     dann Warnung "lern-grafik: ... überlappt ..." im Log. Regel: Lücke breiter machen oder Text kürzen, nie überlappen lassen.
+%   \lgPruefe{Knoten}{Knoten, Knoten, ...}   prüft beliebige Knoten (z. B. freie Beschriftungen) auf Überlappung.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -175,8 +179,14 @@
       \pgfmathsetmacro{\lg@x}{\lg@col*\lg@w+\lg@w/2}%
       % Reihenhöhe nach echter Höhe: neue Reihe 0.5 cm unter dem tiefsten Stichpunktkasten der vorigen (nie Überlappung)
       \ifnum\lg@i=0 \xdef\lg@py{0}\xdef\lg@plow{0pt}\fi
-      \ifnum\lg@i>0 \ifnum\lg@col=0 \pgfmathsetmacro{\lg@ny}{\lg@plow/28.45274-0.5-0.48}\xdef\lg@py{\lg@ny}\fi\fi
+      \ifnum\lg@i>0 \ifnum\lg@col=0 \pgfmathsetmacro{\lg@ny}{\lg@plow/28.45274-0.7-0.48}\xdef\lg@oy{\lg@py}\xdef\lg@py{\lg@ny}\fi\fi
       \let\lg@y\lg@py
+      % Umbruch sichtbar: gestrichelte Rücklauflinie vom Reihenende zum Anfang der nächsten Reihe (kette, kasten)
+      \ifnum\lg@i>0 \ifnum\lg@col=0 \def\lg@tmp{stationen}\ifx\lg@form\lg@tmp\else
+        \pgfmathsetmacro{\lg@my}{\lg@plow/28.45274-0.35}%
+        \pgfmathsetmacro{\lg@ex}{\lg@k*\lg@w}%
+        \draw[ls-grau,line width=0.8pt,dashed,rounded corners=3pt,-{Stealth[length=5pt]}]
+          (\lg@ex-0.02,\lg@oy) -- (\lg@ex+0.18,\lg@oy) -- (\lg@ex+0.18,\lg@my) -- (-0.18,\lg@my) -- (-0.18,\lg@y) -- (0.02,\lg@y);\fi\fi\fi
       \ifnum\lg@nr=\lg@hv\colorlet{lg@rand}{ls-akzent}\def\lg@lw{1.1pt}\else\colorlet{lg@rand}{ls-linie}\def\lg@lw{0.6pt}\fi
       \def\lg@tmp{kette}\ifx\lg@form\lg@tmp
         % feste Pfeilbreite: zu lange Namen werden in derselben Zeile kleiner skaliert (Abstände bleiben gleich)
@@ -187,6 +197,9 @@
       \fi
       \def\lg@tmp{stationen}\ifx\lg@form\lg@tmp
         \ifnum\lg@col>0 \draw[ls-akzent,line width=2pt] ({\lg@x-\lg@w+0.32},\lg@y) -- ({\lg@x-0.32},\lg@y);\fi
+        \ifnum\lg@col=0 \ifnum\lg@i>0 \draw[ls-akzent,line width=2pt,dash pattern=on 4pt off 3pt] ({\lg@x-\lg@w/2+0.05},\lg@y) -- ({\lg@x-0.32},\lg@y);\fi\fi
+        \ifnum\lg@nr=\lg@n \draw[ls-akzent,line width=2pt,-{Stealth[length=8pt,width=9pt]}] ({\lg@x+0.32},\lg@y) -- ({\lg@x+\lg@w/2-0.05},\lg@y);
+        \else\ifnum\lg@col=\numexpr\lg@k-1\relax \draw[ls-akzent,line width=2pt,dash pattern=on 4pt off 3pt] ({\lg@x+0.32},\lg@y) -- ({\lg@x+\lg@w/2-0.05},\lg@y);\fi\fi
         \fill[ls-seite] (\lg@x,\lg@y) circle (0.32);
         \draw[ls-akzent,line width={\ifnum\lg@nr=\lg@hv 2.2pt\else 1.3pt\fi}] (\lg@x,\lg@y) circle (0.32);
         \node[font=\small\bfseries,text=ls-akzent] at (\lg@x,\lg@y) {\lg@nr};
@@ -533,6 +546,22 @@
       \node[align=center,font=\footnotesize,text=ls-seite,text width={2*\lg@h cm-0.4cm}] at (0,0)
         {{\small\bfseries\lg@t}\ifx\lg@zz\@empty\else\\[1pt]{\scriptsize\lg@zz}\fi};}
   \end{tikzpicture}\end{center}\par\addvspace{\lggrafikabstand}}
+% ---------------------------------------------------------------- Pfeile mit Text + Überlappungsprüfung
+\newdimen\lg@ax\newdimen\lg@aX\newdimen\lg@ay\newdimen\lg@aY\newdimen\lg@bx\newdimen\lg@bX\newdimen\lg@by\newdimen\lg@bY
+\tikzset{lg pfeil/.style={-{Stealth[length=5pt]},ls-grau,line width=0.7pt},
+  lg pfeiltext/.style={font=\scriptsize,inner sep=1.5pt,fill=ls-seite,align=center}}
+\newcommand{\lg@ueber}[2]{% warnt, wenn Knoten #1 und #2 sich überlappen (1pt Toleranz)
+  \pgfextractx{\lg@ax}{\pgfpointanchor{#1}{south west}}\pgfextracty{\lg@ay}{\pgfpointanchor{#1}{south west}}%
+  \pgfextractx{\lg@aX}{\pgfpointanchor{#1}{north east}}\pgfextracty{\lg@aY}{\pgfpointanchor{#1}{north east}}%
+  \pgfextractx{\lg@bx}{\pgfpointanchor{#2}{south west}}\pgfextracty{\lg@by}{\pgfpointanchor{#2}{south west}}%
+  \pgfextractx{\lg@bX}{\pgfpointanchor{#2}{north east}}\pgfextracty{\lg@bY}{\pgfpointanchor{#2}{north east}}%
+  \ifdim\dimexpr\lg@ax+1pt\relax<\lg@bX\ifdim\dimexpr\lg@aX-1pt\relax>\lg@bx
+    \ifdim\dimexpr\lg@ay+1pt\relax<\lg@bY\ifdim\dimexpr\lg@aY-1pt\relax>\lg@by
+      \PackageWarningNoLine{lern-grafik}{Text '#1' ueberlappt '#2' (\the\inputlineno)}\fi\fi\fi\fi}
+\newcommand{\lgPruefe}[2]{\foreach \lg@o in {#2}{\lg@ueber{#1}{\lg@o}}}
+\NewDocumentCommand{\lgPfeil}{O{lg pfeil} m m m O{above} O{ls-grau}}{%
+  \draw[#1] (#2) -- node[#5,lg pfeiltext,text=#6] (lg@pt) {#4} (#3);
+  \lg@ueber{lg@pt}{#2}\lg@ueber{lg@pt}{#3}}
 % ---------------------------------------------------------------- Abstand um jede Grafik
 % Jede Grafik bekommt oben und unten Luft (\addvspace: nimmt das Maximum, stapelt nicht doppelt).
 \newlength{\lggrafikabstand}\setlength{\lggrafikabstand}{12pt}
