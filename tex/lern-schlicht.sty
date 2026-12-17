@@ -208,4 +208,11 @@
   \expandafter\if\expandafter @\@car#1\@nil\hspace*{\tabcolsep}\fi\begin{tabular}{#1}}{\end{tabular}\par\vspace{5pt}}
 \renewcommand{\tkopf}{\rowcolor{ls-fond}}
 \renewcommand{\tk}[1]{\leavevmode{\bfseries\color{ls-text}#1}}
+% ---- Abkürzungs- und Fachwortverzeichnis (Standard: am Ende des Dokuments, alphabetisch)
+%   \begin{Verzeichnis}[Titel] \Eintrag{Kürzel}{Bedeutung} ... \end{Verzeichnis}
+%   Kürzel stehen rechtsbündig in der Randspalte (Randachse), die Erklärung an der Textkante.
+\newenvironment{Verzeichnis}[1][Abkürzungen und Fachwörter]{\begin{block}[alphabetisch]{#1}\small\setlength{\parskip}{1.5pt}}{\end{block}}
+%   Im Text verlinkt \abk{Kürzel} (oder \abk[Kürzel]{angezeigter Text}) auf den Eintrag; Klick springt ins Verzeichnis.
+\newcommand{\Eintrag}[2]{\par\ls@marke{{\ls@head\footnotesize\bfseries\color{ls-akzent}\raisebox{1.2em}[0pt][0pt]{\hypertarget{vz:\detokenize{#1}}{}}#1}}\noindent #2\par}
+\newcommand{\abk}[2][]{\if\relax\detokenize{#1}\relax\hyperlink{vz:\detokenize{#2}}{#2}\else\hyperlink{vz:\detokenize{#1}}{#2}\fi}
 \endinput

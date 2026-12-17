@@ -35,6 +35,9 @@ Jedes Lern-PDF lädt nach `lern-schlicht` auch `\usepackage{lern-grafik}` und nu
 - Syntax: Felder trennt `/`, Listen `,`. Ein Wert mit Komma kommt in `{…}`, im Text nie `/` (`+` oder „oder“ nehmen).
 - Passt kein Typ: einen neuen nach demselben Muster in `lern-grafik.sty` ergänzen (nur ls-* Farben, Stichpunkte mit `lg punkte`, Abstände messen statt schätzen), 2–3 Varianten als Bild zeigen und wählen lassen.
 
+## Verzeichnis (immer, ungefragt)
+Jedes Lern-PDF bekommt ein Abkürzungs- und Fachwortverzeichnis, standardmäßig **am Ende** (vorne nur auf Wunsch): `\begin{Verzeichnis} \Eintrag{Kürzel}{Bedeutung} … \end{Verzeichnis}`, alphabetisch, Kürzel in der Randspalte. Jede Abkürzung und jedes Fachwort im Text ist ein Klick-Link dorthin: `\abk{DSGVO}` bzw. `\abk[Kürzel]{angezeigter Text}` (nicht innerhalb von Befehlsnamen oder Optionen). Bei vielen Begriffen die Links per Skript setzen und danach bauen und prüfen.
+
 ## Aufbau
 `\Kopf{Titel}{Fach}{Untertitel}`, je Thema `\begin{block}[Hinweis]{Titel} … \end{block}`; darin `karte`, `definition{Begriff}`, `merke`, `falle`, `beispiel`, `extra`, `schritt[Label]`, `\Formel{}`, `\luecke{n}`, `\kachel{Label}{Inhalt}`, `tabelle{spec}` + `\tkopf` + `\tk{}`. Startdatei: `tex/neues-dokument.tex`.
 
