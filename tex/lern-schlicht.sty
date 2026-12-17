@@ -211,8 +211,15 @@
 % ---- Abkürzungs- und Fachwortverzeichnis (Standard: am Ende des Dokuments, alphabetisch)
 %   \begin{Verzeichnis}[Titel] \Eintrag{Kürzel}{Bedeutung} ... \end{Verzeichnis}
 %   Kürzel stehen rechtsbündig in der Randspalte (Randachse), die Erklärung an der Textkante.
-\newenvironment{Verzeichnis}[1][Abkürzungen und Fachwörter]{\begin{block}[alphabetisch]{#1}\small\setlength{\parskip}{1.5pt}}{\end{block}}
+\newcommand{\VerzeichnisHinweis}{alphabetisch}
+\newenvironment{Verzeichnis}[1][Abkürzungen und Fachwörter]{\begin{block}[\VerzeichnisHinweis]{#1}\small\setlength{\parskip}{1.5pt}}{\end{block}}
 %   Im Text verlinkt \abk{Kürzel} (oder \abk[Kürzel]{angezeigter Text}) auf den Eintrag; Klick springt ins Verzeichnis.
-\newcommand{\Eintrag}[2]{\par\ls@marke{{\ls@head\footnotesize\bfseries\color{ls-akzent}\raisebox{1.2em}[0pt][0pt]{\hypertarget{vz:\detokenize{#1}}{}}#1}}\noindent #2\par}
+% Kürzel in der Randspalte; ist es breiter als die Randspalte, steht es fett am Anfang der Textzeile (nie über den Rand)
+\newcommand{\Eintrag}[2]{\par\setbox\z@\hbox{\ls@head\footnotesize\bfseries #1}%
+  \ifdim\wd\z@>\ls@randbreite
+    \noindent{\raisebox{1.2em}[0pt][0pt]{\hypertarget{vz:\detokenize{#1}}{}}\ls@head\footnotesize\bfseries\color{ls-akzent}#1}\enspace #2\par
+  \else
+    \ls@marke{{\ls@head\footnotesize\bfseries\color{ls-akzent}\raisebox{1.2em}[0pt][0pt]{\hypertarget{vz:\detokenize{#1}}{}}#1}}\noindent #2\par
+  \fi}
 \newcommand{\abk}[2][]{\if\relax\detokenize{#1}\relax\hyperlink{vz:\detokenize{#2}}{#2}\else\hyperlink{vz:\detokenize{#1}}{#2}\fi}
 \endinput
