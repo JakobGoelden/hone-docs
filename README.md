@@ -5,7 +5,7 @@ Ruhige LaTeX-Vorlagen für Lernzettel und ein [Claude Code](https://claude.com/c
 
 - **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
 - **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
-- **Neun Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster), Farbrad. Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
+- **Zehn Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster), Farbrad, Vierfeld (2x2-Matrix). Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
 
 Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Grafiktypen).
 
@@ -54,6 +54,7 @@ Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `t
 | Vergleich | `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Werte}, …}`, `form=gegenueber` |
 | Blöcke | `\begin{Bloecke} \Reihe[hervor=1]{Titel/Kopf/{Punkte}} \Reihe[breiten={4,8}]{…, …} \end{Bloecke}` (12-Spalten-Raster, Kanten bündig) |
 | Farbrad | `\Rad[hervor={1,3,5}]{Zentrum//{Zeilen}}{Titel/Kopf/{Zeilen}/Farbe, …}` (Segmente ragen einzeln heraus) |
+| Vierfeld | `\Vierfeld[x={…}, y={…}]{Titel/Kopf/{Punkte}/Ton, …}` (2x2-Matrix, z. B. Risikomatrix) |
 | Pfeil mit Text | `\lgPfeil[Stil]{von}{nach}{Text}[Lage][Farbe]` (warnt beim Bauen, wenn Text einen Kasten überlappt) |
 | Stichpunktkasten | `\lgStichkasten{Inhalt}` (gestrichelt, in jedem Grafiktyp gleich) |
 

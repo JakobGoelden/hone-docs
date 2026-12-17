@@ -37,6 +37,8 @@
 %   \lgPruefe{Knoten}{Knoten, Knoten, ...}   prüft beliebige Knoten (z. B. freie Beschriftungen) auf Überlappung.
 %   \lgStichkasten{Inhalt}   der eine gestrichelte Stichpunktkasten (Stil "lg punkte") für Text in beliebigen Knoten;
 %     jeder Grafiktyp nutzt ihn oder den TikZ-Stil "lg punkte" für Stichpunkte, nie lose Stichpunkte.
+%   \Vierfeld[x={Achse rechts}, y={Achse oben}]{Titel/Kopf/{Punkte}/Ton, ...}   (genau 4 Felder: oben links, oben rechts,
+%     unten links, unten rechts). 2x2-Matrix mit Achsenpfeilen, z. B. Risikomatrix; Ton = warn|akzent|leer färbt das Feld.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -53,6 +55,7 @@
   rounded corners=2pt,inner xsep=5pt,inner ysep=4pt}}
 
 \pgfkeys{/lerngrafik/.is family,/lerngrafik,
+  x/.store in=\lg@xa, y/.store in=\lg@ya,
   knoten/.store in=\lg@r, ring/.store in=\lg@R, nabe/.store in=\lg@h,
   proreihe/.store in=\lg@pr, luecke/.store in=\lg@gap, breiten/.store in=\lg@br, spalten/.store in=\lg@G, hervor/.store in=\lg@hv,
   form/.store in=\lg@form, spitze/.store in=\lg@spitze, breite/.store in=\lg@W, notiz/.store in=\lg@N}
@@ -435,6 +438,9 @@
 \newcommand{\Vergleich}[3][]{%
   \def\lg@form{tabelle}\def\lg@W{14.2}\pgfkeys{/lerngrafik,#1}%
   \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@m{\lg@cc}}%
+  % Prüfung: jede Merkmalszeile braucht genau so viele Werte wie Spalten (Komma im Wert -> {…}), sonst Warnung im Log
+  \foreach \lg@t/\lg@v in {#3}{\gdef\lg@vz{0}\foreach \lg@w [count=\lg@c] in \lg@v {\xdef\lg@vz{\lg@c}}%
+    \ifnum\lg@vz=\lg@m\else\PackageWarningNoLine{lern-grafik}{Vergleich: Zeile '\lg@t' hat \lg@vz\space Werte statt \lg@m\space (Komma im Wert in {…} setzen)}\fi}%
   \def\lg@tmp{gegenueber}\ifx\lg@form\lg@tmp\def\lg@xo{0}\else
   \def\lg@tmp{karten}\ifx\lg@form\lg@tmp\def\lg@xo{0}\else\def\lg@xo{2.9}\fi\fi
   \pgfmathsetmacro{\lg@cw}{(\lg@W-\lg@xo)/\lg@m}%
@@ -569,6 +575,36 @@
 \NewDocumentCommand{\lgPfeil}{O{lg pfeil} m m m O{above} O{ls-grau}}{%
   \draw[#1] (#2) -- node[#5,lg pfeiltext,text=#6] (lg@pt) {#4} (#3);
   \lg@ueber{lg@pt}{#2}\lg@ueber{lg@pt}{#3}}
+% ---------------------------------------------------------------- Vierfeld (2x2-Matrix, z. B. Risikomatrix)
+\newcommand{\lg@vfinhalt}{\lg@punkte{\small\bfseries\color{ls-akzent}\lg@t}\ifx\lg@q\@empty\else\hskip.5em plus .2em\relax{\color{ls-grau}\lg@q}\fi
+  \ifx\lg@pk\@empty\else\lgStichkasten{\lg@pk}\fi}
+\newcommand{\Vierfeld}[2][]{%
+  \def\lg@xa{}\def\lg@ya{}\pgfkeys{/lerngrafik,#1}%
+  \def\lg@cw{6.1}% Feldbreite in cm
+  % Höhe je Reihe messen: Feld 1+2 oben, 3+4 unten; beide Felder einer Reihe gleich hoch
+  \gdef\lg@hA{0pt}\gdef\lg@hB{0pt}%
+  \foreach \lg@t/\lg@q/\lg@v/\lg@ton [count=\lg@i] in {#2}{%
+    \setbox\lg@box=\hbox{\parbox[t]{\lg@cw cm-14pt}{\footnotesize\lg@vfinhalt}}%
+    \edef\lg@m{\the\dimexpr\ht\lg@box+\dp\lg@box+16pt\relax}%
+    \ifnum\lg@i<3\relax\ifdim\lg@m>\lg@hA\relax\xdef\lg@hA{\lg@m}\fi\else\ifdim\lg@m>\lg@hB\relax\xdef\lg@hB{\lg@m}\fi\fi}%
+  \par\addvspace{\lggrafikabstand}\noindent\hfill\begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \lg@t/\lg@q/\lg@v/\lg@ton [count=\lg@i] in {#2}{%
+      \ifx\lg@ton\lg@v\def\lg@ton{}\fi
+      \def\lg@tmp{warn}\ifx\lg@ton\lg@tmp\colorlet{lg@vf}{ls-warn!24!ls-seite}\colorlet{lg@vr}{ls-warn}\else
+      \def\lg@tmp{akzent}\ifx\lg@ton\lg@tmp\colorlet{lg@vf}{ls-akzent!20!ls-seite}\colorlet{lg@vr}{ls-akzent}\else
+        \colorlet{lg@vf}{ls-fond}\colorlet{lg@vr}{ls-linie}\fi\fi
+      \pgfmathtruncatemacro{\lg@c}{mod(\lg@i-1,2)}\pgfmathtruncatemacro{\lg@r}{(\lg@i-1)/2}%
+      \ifnum\lg@r=0 \let\lg@hh\lg@hA\def\lg@yy{0pt}\else\let\lg@hh\lg@hB\edef\lg@yy{-\lg@hA-0.2cm}\fi
+      \node[anchor=north west,draw=lg@vr,fill=lg@vf,line width=0.8pt,rounded corners=3pt,minimum height=\lg@hh,
+        text width={\lg@cw cm-14pt},inner sep=7pt,align=left,font=\footnotesize,text=ls-text]
+        at ({\lg@c*(\lg@cw+0.2)},\lg@yy) {\lg@vfinhalt\par};}
+    \pgfmathsetmacro{\lg@tw}{2*\lg@cw+0.2}%
+    \pgfmathsetmacro{\lg@yb}{-(\lg@hA+\lg@hB)/28.45274-0.45}%
+    \draw[ls-grau,line width=1pt,-{Stealth[length=7pt]}] (-0.35,\lg@yb) -- (-0.35,0.25)
+      node[pos=0.5,rotate=90,above,font=\footnotesize\bfseries,text=ls-grau] {\lg@ya};
+    \draw[ls-grau,line width=1pt,-{Stealth[length=7pt]}] (-0.35,\lg@yb) -- ({\lg@tw+0.25},\lg@yb)
+      node[pos=0.5,below,font=\footnotesize\bfseries,text=ls-grau] {\lg@xa};
+  \end{tikzpicture}\hfill\null\par\addvspace{\lggrafikabstand}}
 % ---------------------------------------------------------------- Abstand um jede Grafik
 % Jede Grafik bekommt oben und unten Luft (\addvspace: nimmt das Maximum, stapelt nicht doppelt).
 \newlength{\lggrafikabstand}\setlength{\lggrafikabstand}{12pt}
