@@ -62,3 +62,7 @@ Felder trennt `/`, Listen `,`: ein Wert mit Komma kommt in `{…}`.
 
 ## Lizenz
 GPL-3.0-or-later (Copyleft), siehe [LICENSE](LICENSE): Änderungen an Vorlagen und Skill bleiben offen. Dokumente, die du damit baust, gehören dir und fallen nicht unter die Lizenz.
+
+## Mitmachen
+
+Beiträge gern als Pull Request auf einem eigenen Branch, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
