@@ -178,6 +178,8 @@
   \pgfmathsetmacro{\lg@minw}{\lg@maxF/1cm+0.65}% nötige Pfeilbreite in cm
   \pgfmathtruncatemacro{\lg@k}{max(1,min(\lg@n,min(\lg@pr,floor(\lg@W/\lg@minw))))}%
   \pgfmathtruncatemacro{\lg@rows}{ceil(\lg@n/\lg@k)}\pgfmathtruncatemacro{\lg@k}{ceil(\lg@n/\lg@rows)}% Reihen gleichmäßig füllen
+  % bei Umbruch Platz für die Rücklauflinie lassen (links 0.42 cm, rechts 0.2 cm), damit nichts über den Satzspiegel ragt
+  \ifnum\lg@rows>1 \def\lg@tmp{stationen}\ifx\lg@form\lg@tmp\else\pgfmathsetmacro{\lg@W}{\lg@W-0.62}\fi\fi
   \pgfmathsetmacro{\lg@w}{\lg@W/\lg@k}%
   \ifdim\lg@maxS>\dimexpr\lg@w cm-0.6cm\relax\def\lg@fs{\footnotesize\bfseries}\else\def\lg@fs{\small\bfseries}\fi
   \begin{tikzpicture}
@@ -196,7 +198,7 @@
         \pgfmathsetmacro{\lg@my}{\lg@plow/28.45274-0.35}%
         \pgfmathsetmacro{\lg@ex}{\lg@k*\lg@w}%
         \draw[ls-grau,line width=0.8pt,dashed,rounded corners=3pt,-{Stealth[length=5pt]}]
-          (\lg@ex-0.02,\lg@oy) -- (\lg@ex+0.18,\lg@oy) -- (\lg@ex+0.18,\lg@my) -- (-0.18,\lg@my) -- (-0.18,\lg@y) -- (0.02,\lg@y);\fi\fi\fi
+          (\lg@ex-0.02,\lg@oy) -- (\lg@ex+0.18,\lg@oy) -- (\lg@ex+0.18,\lg@my) -- (-0.42,\lg@my) -- (-0.42,\lg@y) -- (0.02,\lg@y);\fi\fi\fi
       \ifnum\lg@nr=\lg@hv\colorlet{lg@rand}{ls-akzent}\def\lg@lw{1.1pt}\else\colorlet{lg@rand}{ls-linie}\def\lg@lw{0.6pt}\fi
       \def\lg@tmp{kette}\ifx\lg@form\lg@tmp
         % feste Pfeilbreite: zu lange Namen werden in derselben Zeile kleiner skaliert (Abstände bleiben gleich)
