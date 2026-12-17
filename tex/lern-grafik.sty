@@ -28,6 +28,9 @@
 %     \Reihe[breiten={4,8}, hervor=<Nr.>]{Titel/Kopf/{Punkte}, ...}
 %       ohne breiten: Blöcke teilen die Zeile gleich auf; breiten = Spaltenzahl je Block (Summe = spalten).
 %       hervor = Block mit Akzentrahmen. Stichpunkte optional; die nächste Reihe beginnt unter dem tiefsten Block (gemessen).
+%   \Rad[hervor={1,3,5}, ring=<cm>, nabe=<cm>]{Zentrum//{Zeile, Zeile}}{Titel/Kopf/{Zeile, Zeile}/Farbe, ...}
+%     Farbrad (z. B. InfoSec Wheel): gleich große Segmente im Uhrzeigersinn ab oben, Nabe in der Mitte.
+%     Farbe optional (HTML-Code ohne #, leer = Akzent). hervor = Segmente, die weiter nach außen ragen (gleiche Richtung).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -499,6 +502,31 @@
     \pgfextracty{\lg@len}{\pgfpointanchor{lgb\lg@rz x\lg@i u}{center}}%
     \ifdim\lg@len<\lg@bmin\global\lg@bmin=\lg@len\fi}%
   \global\lg@by=\lg@bmin\global\advance\lg@by by -\lg@gap cm\relax}
+% ---------------------------------------------------------------- Rad (Farbrad mit optional herausragenden Segmenten)
+\newcommand{\lg@radzeilen}[1]{\gdef\lg@zz{}\ifx#1\@empty\else\foreach \lg@p [count=\lg@c] in #1 {\ifnum\lg@c>1 \gappto\lg@zz{\\}\fi
+  \expandafter\gappto\expandafter\lg@zz\expandafter{\lg@p}}\fi}
+\newcommand{\Rad}[3][]{%
+  \def\lg@hv{}\def\lg@R{4.1}\def\lg@h{1.55}\pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@n{\lg@c}}%
+  \pgfmathsetmacro{\lg@sw}{360/\lg@n}%
+  \par\addvspace{\lggrafikabstand}\noindent\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \lg@t/\lg@q/\lg@v/\lg@f [count=\lg@i] in {#3}{%
+      \ifx\lg@f\lg@v\def\lg@f{}\fi\ifx\lg@f\lg@q\def\lg@f{}\fi\ifx\lg@f\lg@t\def\lg@f{}\fi
+      \ifx\lg@f\@empty\colorlet{lg@rf}{ls-akzent}\else\definecolor{lg@rf}{HTML}{\lg@f}\fi
+      \def\lg@raus{0}\foreach \lg@k in \lg@hv {\ifnum\lg@k=\lg@i\gdef\lg@raus{1}\fi}%
+      \ifnum\lg@raus=1 \pgfmathsetmacro{\lg@ro}{\lg@R+0.55}\def\lg@op{78}\else\let\lg@ro\lg@R\def\lg@op{52}\fi
+      \ifx\lg@v\lg@t\def\lg@v{}\fi\ifx\lg@v\lg@q\def\lg@v{}\fi
+      \pgfmathsetmacro{\lg@a}{90-(\lg@i-1)*\lg@sw}%
+      \fill[lg@rf!\lg@op!ls-seite,draw=ls-seite,line width=2pt] (\lg@a-\lg@sw/2:\lg@h) arc[start angle=\lg@a-\lg@sw/2,end angle=\lg@a+\lg@sw/2,radius=\lg@h]
+        -- (\lg@a+\lg@sw/2:\lg@ro) arc[start angle=\lg@a+\lg@sw/2,end angle=\lg@a-\lg@sw/2,radius=\lg@ro] -- cycle;
+      \lg@radzeilen\lg@v
+      \node[align=center,text width=2.1cm,font=\footnotesize,text=white] at (\lg@a:{(\lg@h+\lg@ro)/2+0.05})
+        {{\small\bfseries\lg@t}\ifx\lg@q\@empty\else\\[1pt]{\scriptsize\itshape\lg@q}\fi\ifx\lg@zz\@empty\else\\[2pt]{\scriptsize\lg@zz}\fi};}
+    \fill[white!88!ls-seite,draw=ls-seite,line width=2pt] (0,0) circle (\lg@h);
+    \foreach \lg@t/\lg@q/\lg@v in {#2}{\ifx\lg@v\lg@t\def\lg@v{}\fi\lg@radzeilen\lg@v
+      \node[align=center,font=\footnotesize,text=ls-seite,text width={2*\lg@h cm-0.4cm}] at (0,0)
+        {{\small\bfseries\lg@t}\ifx\lg@zz\@empty\else\\[1pt]{\scriptsize\lg@zz}\fi};}
+  \end{tikzpicture}\end{center}\par\addvspace{\lggrafikabstand}}
 % ---------------------------------------------------------------- Abstand um jede Grafik
 % Jede Grafik bekommt oben und unten Luft (\addvspace: nimmt das Maximum, stapelt nicht doppelt).
 \newlength{\lggrafikabstand}\setlength{\lggrafikabstand}{12pt}

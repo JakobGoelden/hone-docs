@@ -29,6 +29,7 @@ Jedes Lern-PDF lädt nach `lern-schlicht` auch `\usepackage{lern-grafik}` und nu
 - Begriff mit Teilen: `\Mindmap{Zentrum}{Titel/Kopf/{Punkte}, …}`
 - Ja/Nein-Prüfung: `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` (Ton warn|akzent|leer)
 - Fristen/Daten: `\Zeitstrahl[hervor=<Nr.>]{Datum/Titel/{Punkte}, …}` (Linie in der Mitte, Einträge abwechselnd links/rechts; `form=senkrecht` = Daten an der Randachse)
+- Farbrad (InfoSec Wheel, Teamfarben): `\Rad[hervor={1,3,5}]{Zentrum//{Zeile, Zeile}}{Titel/Kopf/{Zeile, Zeile}/HTML-Farbe, …}` (Segmente im Uhrzeigersinn ab oben; `hervor` lässt Segmente in gleicher Richtung weiter nach außen ragen, z. B. die Primärfarben).
 - Raster aus Blöcken (Oberbegriff über gleichrangigen Teilen, freie Zeilen wie HTML-Rows): `\begin{Bloecke} \Reihe[hervor=1]{Titel/Kopf/{Punkte}} \Reihe[breiten={4,8}]{…, …} \end{Bloecke}` (12-Spalten-Raster, Kanten bündig; Kästen wachsen mit dem Text, nichts ragt über den Rand).
 - Gegenüberstellung: `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Wert, Wert}, …}`; genau zwei Seiten: `form=gegenueber`
 - **Stichpunkte immer mitdenken:** Jeder Kasten = Überschrift im Kasten, darunter optional Stichpunkte im gestrichelten Rahmen (Style `lg punkte`). Normen und Kürzel, die man nicht auswendig weiß („Anhang III“), in Stichpunkten auflösen. Abstände wachsen mit dem Text.
