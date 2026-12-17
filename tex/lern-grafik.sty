@@ -22,6 +22,12 @@
 %     Spalten = erste Liste (Überschrift im Kasten, Kopf grau, Stichpunkte optional); Zeilen = Merkmale.
 %     Ein Wert mit Komma kommt in {...}. Optionen: form=tabelle|karten|gegenueber (nur 2 Spalten).
 %     Pyramide-Optionen: form=trapez|balken|nummer|schichten (gleich breite Balken, keine Rangfolge), spitze=warn (oberste Stufe in Warnfarbe), breite=<cm>, notiz=<cm>
+%   \begin{Bloecke}[breite=<cm>, spalten=<n>, luecke=<cm>] ... \end{Bloecke}
+%     Freies Block-Raster wie HTML-Zeilen: beliebig viele \Reihe untereinander, alle Kanten liegen auf einem
+%     gemeinsamen Spaltenraster (Standard 12 Spalten), daher immer bündig.
+%     \Reihe[breiten={4,8}, hervor=<Nr.>]{Titel/Kopf/{Punkte}, ...}
+%       ohne breiten: Blöcke teilen die Zeile gleich auf; breiten = Spaltenzahl je Block (Summe = spalten).
+%       hervor = Block mit Akzentrahmen. Stichpunkte optional; die nächste Reihe beginnt unter dem tiefsten Block (gemessen).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -38,7 +44,7 @@
 
 \pgfkeys{/lerngrafik/.is family,/lerngrafik,
   knoten/.store in=\lg@r, ring/.store in=\lg@R, nabe/.store in=\lg@h,
-  proreihe/.store in=\lg@pr, hervor/.store in=\lg@hv,
+  proreihe/.store in=\lg@pr, luecke/.store in=\lg@gap, breiten/.store in=\lg@br, spalten/.store in=\lg@G, hervor/.store in=\lg@hv,
   form/.store in=\lg@form, spitze/.store in=\lg@spitze, breite/.store in=\lg@W, notiz/.store in=\lg@N}
 
 % ---------------------------------------------------------------- Kreislauf
@@ -460,4 +466,44 @@
         \end{pgfonlayer}\fi
     \fi
   \end{tikzpicture}}
+% ---------------------------------------------------------------- Bloecke (Raster aus Reihen, Kanten bündig)
+\newcommand{\lg@dachkasten}[6]{% #1 x, #2 y (oben), #3 Breite cm, #4 Rahmenfarbe, #5 Name, #6 Linienbreite
+  \node[draw=#4,line width=#6,fill=ls-fond,rounded corners=2pt,anchor=north west,
+    minimum width=#3 cm,minimum height=0.9cm,text width={#3 cm-0.4cm},align=center,inner sep=4pt] (#5) at (#1,#2) {\strut\lg@kopf\strut};
+  \lg@punkte
+  \ifx\lg@pk\@empty\coordinate (#5u) at (#5.south west);\else
+    \node[lg punkte,anchor=north west,minimum width=#3 cm,text width={#3 cm-10pt-0.5pt},align=left,font=\footnotesize]
+      (#5p) at ([yshift=-3pt]#5.south west) {\lg@pk};
+    \coordinate (#5u) at (#5p.south west);\fi}
+\newlength{\lg@by}\newlength{\lg@bmin}
+\newenvironment{Bloecke}[1][]{\par\addvspace{\lggrafikabstand}\noindent
+  \def\lg@W{14.2}\def\lg@gap{0.35}\def\lg@G{12}\pgfkeys{/lerngrafik,#1}%
+  \pgfmathsetmacro{\lg@cw}{(\lg@W-(\lg@G-1)*\lg@gap)/\lg@G}%
+  \global\lg@by=0pt\gdef\lg@rz{0}%
+  \begin{tikzpicture}}{\end{tikzpicture}\par\addvspace{\lggrafikabstand}}
+\newcommand{\Reihe}[2][]{%
+  \def\lg@br{}\def\lg@hv{0}\pgfkeys{/lerngrafik,#1}%
+  \pgfmathtruncatemacro{\lg@rzn}{\lg@rz+1}\xdef\lg@rz{\lg@rzn}%
+  \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
+  \ifx\lg@br\@empty\gdef\lg@ws{}\foreach \lg@k in {1,...,\lg@n}{\pgfmathsetmacro{\lg@s}{\lg@G/\lg@n}\xdef\lg@ws{\lg@ws\ifnum\lg@k>1,\fi\lg@s}}%
+  \else\xdef\lg@ws{\lg@br}\fi
+  \gdef\lg@acc{0}\global\lg@bmin=\lg@by
+  \foreach \lg@t/\lg@q/\lg@v [count=\lg@i] in {#2}{%
+    \foreach \lg@w [count=\lg@j] in \lg@ws {\ifnum\lg@j=\lg@i\xdef\lg@sp{\lg@w}\fi}%
+    \pgfmathsetmacro{\lg@bx}{\lg@acc*(\lg@cw+\lg@gap)}%
+    \pgfmathsetmacro{\lg@bw}{\lg@sp*(\lg@cw+\lg@gap)-\lg@gap}%
+    \pgfmathsetmacro{\lg@nacc}{\lg@acc+\lg@sp}\xdef\lg@acc{\lg@nacc}%
+    \ifnum\lg@i=\lg@hv\def\lg@rc{ls-akzent}\def\lg@rl{1pt}\else\def\lg@rc{ls-linie}\def\lg@rl{0.6pt}\fi
+    \lg@dachkasten{\lg@bx}{\the\lg@by}{\lg@bw}{\lg@rc}{lgb\lg@rz x\lg@i}{\lg@rl}%
+    \pgfextracty{\lg@len}{\pgfpointanchor{lgb\lg@rz x\lg@i u}{center}}%
+    \ifdim\lg@len<\lg@bmin\global\lg@bmin=\lg@len\fi}%
+  \global\lg@by=\lg@bmin\global\advance\lg@by by -\lg@gap cm\relax}
+% ---------------------------------------------------------------- Abstand um jede Grafik
+% Jede Grafik bekommt oben und unten Luft (\addvspace: nimmt das Maximum, stapelt nicht doppelt).
+\newlength{\lggrafikabstand}\setlength{\lggrafikabstand}{12pt}
+\RequirePackage{xpatch}
+\AtEndOfPackage{\AtBeginDocument{%
+  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich\do{%
+    \expandafter\xpretocmd\csname\lg@cmd\endcsname{\par\addvspace{\lggrafikabstand}\noindent}{}{}%
+    \expandafter\xapptocmd\csname\lg@cmd\endcsname{\par\addvspace{\lggrafikabstand}}{}{}}}}
 \endinput

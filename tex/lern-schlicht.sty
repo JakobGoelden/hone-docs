@@ -143,16 +143,16 @@
   \noindent{\color{ls-grau}#3}\par\vspace{14pt}
   \noindent{\color{ls-linie}\rule{\linewidth}{0.5pt}}\par\vspace{6pt}}
 
-% ---- Abschnitte: Nummer in der Randspalte, Titel 13 pt fett, Hinweis grau darunter; kein Kasten
+% ---- Abschnitte: Nummer in der Randspalte, Titel 20 pt fett, Hinweis grau darunter; kein Kasten
 \newcounter{lsabschnitt}\newcounter{lsschritt}
 \newcommand{\ls@titel}[2]{\stepcounter{lsabschnitt}\setcounter{lsschritt}{0}%
-  \noindent\llap{{\ls@head\large\bfseries\color{ls-akzent}\arabic{lsabschnitt}}\hspace{\ls@luft}}%
-  {\ls@head\large\bfseries\color{ls-text}#2}\par\nobreak
+  \noindent\llap{{\ls@head\LARGE\bfseries\color{ls-akzent}\arabic{lsabschnitt}}\hspace{\ls@luft}}%
+  {\ls@head\LARGE\bfseries\color{ls-text}#2}\par\nobreak
   \if\relax\detokenize{#1}\relax\else{\parskip=0pt\noindent\color{ls-grau}\small\itshape #1\par}\nobreak\fi
   \vspace{5pt}\nobreak}
 \renewcommand{\Abschnitt}[2][]{\par\Needspace{8\baselineskip}\vspace{22pt}\ls@titel{#1}{#2}}
 \renewtcolorbox{block}[2][]{blankest,breakable,parbox=false,halign=flush left,
-  before={\par\Needspace{10\baselineskip}\addvspace{22pt}},after={\par\addvspace{4pt}},before upper={\ls@titel{#1}{#2}}}
+  before={\par\Needspace{12\baselineskip}\addvspace{30pt}},after={\par\addvspace{4pt}},before upper={\ls@titel{#1}{#2}}}
 
 % ---- Randachse: Etikett/Nummer hängt links vor der ersten Zeile, auf deren Grundlinie
 % (über \everypar; beginnt der Inhalt mit einer Liste, übernimmt das Listenlabel).

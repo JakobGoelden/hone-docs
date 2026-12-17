@@ -5,7 +5,7 @@ Ruhige LaTeX-Vorlagen für Lernzettel und ein [Claude Code](https://claude.com/c
 
 - **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
 - **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
-- **Sieben Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich. Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
+- **Acht Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster). Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
 
 Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Grafiktypen).
 
@@ -52,6 +52,7 @@ Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `t
 | Prüfschema | `\Pruefschema{Frage/Norm/{Punkte}/Ergebnis/Ton/{Punkte}, …}{sonst}` |
 | Zeitstrahl | `\Zeitstrahl[hervor=n]{Datum/Titel/{Punkte}, …}` |
 | Vergleich | `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Werte}, …}`, `form=gegenueber` |
+| Blöcke | `\begin{Bloecke} \Reihe[hervor=1]{Titel/Kopf/{Punkte}} \Reihe[breiten={4,8}]{…, …} \end{Bloecke}` (12-Spalten-Raster, Kanten bündig) |
 
 Felder trennt `/`, Listen `,`: ein Wert mit Komma kommt in `{…}`.
 
