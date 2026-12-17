@@ -55,6 +55,7 @@ Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `t
 | Blöcke | `\begin{Bloecke} \Reihe[hervor=1]{Titel/Kopf/{Punkte}} \Reihe[breiten={4,8}]{…, …} \end{Bloecke}` (12-Spalten-Raster, Kanten bündig) |
 | Farbrad | `\Rad[hervor={1,3,5}]{Zentrum//{Zeilen}}{Titel/Kopf/{Zeilen}/Farbe, …}` (Segmente ragen einzeln heraus) |
 | Pfeil mit Text | `\lgPfeil[Stil]{von}{nach}{Text}[Lage][Farbe]` (warnt beim Bauen, wenn Text einen Kasten überlappt) |
+| Stichpunktkasten | `\lgStichkasten{Inhalt}` (gestrichelt, in jedem Grafiktyp gleich) |
 
 Felder trennt `/`, Listen `,`: ein Wert mit Komma kommt in `{…}`.
 

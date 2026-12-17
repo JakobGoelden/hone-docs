@@ -35,6 +35,8 @@
 %     Pfeil zwischen zwei Knoten mit Beschriftung. Beim Bauen wird geprüft, ob der Text einen Kasten berührt:
 %     dann Warnung "lern-grafik: ... überlappt ..." im Log. Regel: Lücke breiter machen oder Text kürzen, nie überlappen lassen.
 %   \lgPruefe{Knoten}{Knoten, Knoten, ...}   prüft beliebige Knoten (z. B. freie Beschriftungen) auf Überlappung.
+%   \lgStichkasten{Inhalt}   der eine gestrichelte Stichpunktkasten (Stil "lg punkte") für Text in beliebigen Knoten;
+%     jeder Grafiktyp nutzt ihn oder den TikZ-Stil "lg punkte" für Stichpunkte, nie lose Stichpunkte.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -156,6 +158,11 @@
 }
 \newcommand{\lg@fit}[1]{{\lg@fs#1}}
 \newcommand{\lg@punkt}[1]{\par{\raggedright\color{ls-text}\hangindent=0.8em\hangafter=1\makebox[0.8em][l]{\color{ls-akzent}\textbullet}#1\par}}
+% Der eine Stichpunktkasten für Text in Knoten (gleiches Aussehen wie der TikZ-Stil "lg punkte")
+\RequirePackage{tcolorbox}\tcbuselibrary{skins}
+\newcommand{\lgStichkasten}[1]{\par\vspace{2pt}\begin{tcolorbox}[enhanced,frame hidden,colback=ls-fond!50!ls-seite,arc=2pt,
+  boxsep=0pt,left=5pt,right=5pt,top=4pt,bottom=4pt,before skip=0pt,after skip=0pt,fontupper=\footnotesize,halign upper=left,
+  borderline={0.5pt}{0pt}{ls-linie,dash pattern=on 2pt off 1.5pt}]#1\end{tcolorbox}}
 \newcommand{\lg@unter}[1]{\node[anchor=north,align=center,text width={\lg@w cm-0.3cm},font=\footnotesize,text=ls-grau,inner sep=0pt,
   /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@pkb-10pt-0.5pt}}\fi}]
   (lg@ub) at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
@@ -204,7 +211,7 @@
         \draw[ls-akzent,line width={\ifnum\lg@nr=\lg@hv 2.2pt\else 1.3pt\fi}] (\lg@x,\lg@y) circle (0.32);
         \node[font=\small\bfseries,text=ls-akzent] at (\lg@x,\lg@y) {\lg@nr};
         \node[anchor=north,align=center,text width={\lg@w cm-0.2cm},inner sep=0pt,text=ls-text,font=\footnotesize] (lg@ub) at (\lg@x,\lg@y-0.48)
-          {{\small\bfseries\lg@t}\ifx\lg@u\@empty\else\\[1pt]{\color{ls-grau}\lg@u}\fi\lg@pk};
+          {{\small\bfseries\lg@t}\ifx\lg@u\@empty\else\\[1pt]{\color{ls-grau}\lg@u}\fi\ifx\lg@pk\@empty\else\lgStichkasten{\lg@pk}\fi};
       \fi
       \def\lg@tmp{kasten}\ifx\lg@form\lg@tmp
         \pgfmathsetmacro{\lg@b}{\lg@w-0.55}%
@@ -222,7 +229,7 @@
 \newcommand{\lg@punkte}{\gdef\lg@pk{}\ifx\lg@v\@empty\else
   \foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pk\expandafter{\expandafter\lg@punkt\expandafter{\lg@p}}}\fi}
 \newcommand{\lg@kopf}{{\small\bfseries\color{ls-akzent}\lg@t}\ifx\lg@q\@empty\else\hskip.5em plus .2em\relax{\color{ls-grau}\lg@q}\fi}
-\newcommand{\lg@ast}{\lg@punkte\lg@kopf\ifx\lg@pk\@empty\else\par\vspace{1pt}\lg@pk\fi}
+\newcommand{\lg@ast}{\lg@punkte\lg@kopf\ifx\lg@pk\@empty\else\lgStichkasten{\lg@pk}\fi}
 \newcommand{\Mindmap}[3][]{%
   \def\lg@form{kasten}\def\lg@W{14.2}%
   \pgfkeys{/lerngrafik,#1}%
