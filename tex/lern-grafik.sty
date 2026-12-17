@@ -154,7 +154,7 @@
 \newcommand{\lg@punkt}[1]{\par{\raggedright\color{ls-text}\hangindent=0.8em\hangafter=1\makebox[0.8em][l]{\color{ls-akzent}\textbullet}#1\par}}
 \newcommand{\lg@unter}[1]{\node[anchor=north,align=center,text width={\lg@w cm-0.3cm},font=\footnotesize,text=ls-grau,inner sep=0pt,
   /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@pkb-10pt-0.5pt}}\fi}]
-  at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
+  (lg@ub) at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
 \newcommand{\Prozess}[2][]{%
   \def\lg@form{kette}\def\lg@W{14.2}\def\lg@pr{6}\def\lg@hv{0}%
   \pgfkeys{/lerngrafik,#1}%
@@ -172,7 +172,11 @@
         \foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pk\expandafter{\expandafter\lg@punkt\expandafter{\lg@p}}}\fi\fi
       \pgfmathtruncatemacro{\lg@row}{floor(\lg@i/\lg@k)}\pgfmathtruncatemacro{\lg@col}{\lg@i-\lg@row*\lg@k}%
       \pgfmathtruncatemacro{\lg@nr}{\lg@i+1}%
-      \pgfmathsetmacro{\lg@x}{\lg@col*\lg@w+\lg@w/2}\pgfmathsetmacro{\lg@y}{-\lg@row*(1.55+0.5*(\lg@zeilen+1))}%
+      \pgfmathsetmacro{\lg@x}{\lg@col*\lg@w+\lg@w/2}%
+      % Reihenhöhe nach echter Höhe: neue Reihe 0.5 cm unter dem tiefsten Stichpunktkasten der vorigen (nie Überlappung)
+      \ifnum\lg@i=0 \xdef\lg@py{0}\xdef\lg@plow{0pt}\fi
+      \ifnum\lg@i>0 \ifnum\lg@col=0 \pgfmathsetmacro{\lg@ny}{\lg@plow/28.45274-0.5-0.48}\xdef\lg@py{\lg@ny}\fi\fi
+      \let\lg@y\lg@py
       \ifnum\lg@nr=\lg@hv\colorlet{lg@rand}{ls-akzent}\def\lg@lw{1.1pt}\else\colorlet{lg@rand}{ls-linie}\def\lg@lw{0.6pt}\fi
       \def\lg@tmp{kette}\ifx\lg@form\lg@tmp
         % feste Pfeilbreite: zu lange Namen werden in derselben Zeile kleiner skaliert (Abstände bleiben gleich)
@@ -186,7 +190,7 @@
         \fill[ls-seite] (\lg@x,\lg@y) circle (0.32);
         \draw[ls-akzent,line width={\ifnum\lg@nr=\lg@hv 2.2pt\else 1.3pt\fi}] (\lg@x,\lg@y) circle (0.32);
         \node[font=\small\bfseries,text=ls-akzent] at (\lg@x,\lg@y) {\lg@nr};
-        \node[anchor=north,align=center,text width={\lg@w cm-0.2cm},inner sep=0pt,text=ls-text,font=\footnotesize] at (\lg@x,\lg@y-0.48)
+        \node[anchor=north,align=center,text width={\lg@w cm-0.2cm},inner sep=0pt,text=ls-text,font=\footnotesize] (lg@ub) at (\lg@x,\lg@y-0.48)
           {{\small\bfseries\lg@t}\ifx\lg@u\@empty\else\\[1pt]{\color{ls-grau}\lg@u}\fi\lg@pk};
       \fi
       \def\lg@tmp{kasten}\ifx\lg@form\lg@tmp
@@ -197,6 +201,8 @@
         \ifnum\lg@col>0 \draw[-{Stealth[length=5pt]},ls-grau,line width=0.8pt] ({\lg@x-\lg@w+\lg@b/2+0.06},\lg@y) -- ({\lg@x-\lg@b/2-0.06},\lg@y);\fi
         \def\lg@pkb{\lg@b cm}\lg@unter{\lg@y-0.6}
       \fi
+      \pgfextracty{\lg@len}{\pgfpointanchor{lg@ub}{south}}%
+      \ifnum\lg@col=0 \xdef\lg@plow{\the\lg@len}\else\ifdim\lg@len<\lg@plow\xdef\lg@plow{\the\lg@len}\fi\fi
     }
   \end{tikzpicture}}
 % ---------------------------------------------------------------- Mindmap
