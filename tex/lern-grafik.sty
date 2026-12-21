@@ -42,7 +42,7 @@
 %     asymmetrische Grafik mit unsichtbarem \path auf der Gegenseite symmetrisch machen, damit sie mittig sitzt.
 %   \lgStichkasten{Inhalt}   der eine gestrichelte Stichpunktkasten (Stil "lg punkte") für Text in beliebigen Knoten;
 %     jeder Grafiktyp nutzt ihn oder den TikZ-Stil "lg punkte" für Stichpunkte, nie lose Stichpunkte.
-%   \begin{Fuellen}[max] ... \end{Fuellen}   Grafik so groß wie möglich ohne zusätzlichen Seitenumbruch (2-3 Läufe).
+%   \begin{Fuellen}[max][min] ... \end{Fuellen}   Grafik so groß wie möglich ohne zusätzlichen Seitenumbruch; verkleinert bis min, statt umzubrechen (3 Läufe).
 %   \begin{Nebeneinander}[n] ... \end{Nebeneinander}   n Grafiken nebeneinander (Standard 2), je mittig in gleich breiten Spalten.\n%   \Vierfeld[x={Achse rechts}, y={Achse oben}]{Titel/Kopf/{Punkte}/Ton, ...}   (genau 4 Felder: oben links, oben rechts,
 %     unten links, unten rechts). 2x2-Matrix mit Achsenpfeilen, z. B. Risikomatrix; Ton = warn|akzent|leer färbt das Feld.
 \NeedsTeXFormat{LaTeX2e}
@@ -652,29 +652,39 @@
 \newenvironment{Nebeneinander}[1][2]{\par\addvspace{\lggrafikabstand}\noindent
   \setlength{\lg@zb}{\dimexpr(\linewidth-\numexpr#1-1\relax\dimexpr0.6cm\relax)/#1\relax}\global\lg@zelle=0 \lg@nebentrue\ignorespaces}
   {\unskip\par\addvspace{\lggrafikabstand}}
-% \begin{Fuellen}[<max. Faktor, Standard 1.6>] <Grafik oder tikzpicture> \end{Fuellen}   (Wunsch 21.12.)
-%   Macht die Grafik so groß wie möglich, ohne einen Seitenumbruch mehr: sie wächst bis an die Satzspiegelbreite
-%   und in den freien Platz am Ende ihrer Seite (gemessen beim Bauen, braucht 2-3 pdflatex-Läufe), höchstens um den
-%   Faktor; Schrift wächst mit. Nie kleiner als normal. Gut für die Grafik am Seitenende (z. B. Überblick auf S. 1).
-\newsavebox{\lg@fbox}\newcounter{lgfuell}\newdimen\lg@fh
-\newcommand{\lg@fuellinfo}[3]{\expandafter\gdef\csname lg@fs@#1\endcsname{#2}\expandafter\gdef\csname lg@fsc@#1\endcsname{#3}}
+% \begin{Fuellen}[<max. Faktor, Standard 1.6>][<min. Faktor, Standard 0.8>] <Grafik oder tikzpicture> \end{Fuellen}
+%   Macht die Grafik so groß wie möglich, ohne einen Seitenumbruch mehr (Wunsch 21.12.): sie wächst bis an die
+%   Satzspiegelbreite und in den freien Platz am Ende ihrer Seite, höchstens um max. Rutscht sie sonst knapp auf
+%   die nächste Seite (Überschrift bliebe allein zurück), wird sie bis min verkleinert, damit sie noch passt.
+%   Gemessen beim Bauen: braucht 3 pdflatex-Läufe; Schrift wächst/schrumpft mit.
+\newsavebox{\lg@fbox}\newcounter{lgfuell}\newdimen\lg@fh\newdimen\lg@ftop
+\newcommand{\lg@fuellinfo}[4]{\expandafter\gdef\csname lg@fs@#1\endcsname{#2}\expandafter\gdef\csname lg@fsc@#1\endcsname{#3}%
+  \expandafter\gdef\csname lg@fy@#1\endcsname{#4}}
 \newcommand{\lg@seitenrest}[2]{\expandafter\gdef\csname lg@rest@#1\endcsname{#2}}
-\AtBeginDocument{\immediate\write\@auxout{\string\providecommand\string\lg@fuellinfo[3]{}\string\providecommand\string\lg@seitenrest[2]{}}}
+\AtBeginDocument{\immediate\write\@auxout{\string\providecommand\string\lg@fuellinfo[4]{}\string\providecommand\string\lg@seitenrest[2]{}}}
 % freien Platz jeder Seite messen: Höhe der Spalte minus natürliche Höhe ihres Inhalts
 \pretocmd{\@outputpage}{\begingroup\setbox\z@\vbox{\unvcopy\@outputbox}%
   \dimen@=\dimexpr\ht\@outputbox-\ht\z@-\dp\z@\relax\ifdim\dimen@<\z@\dimen@\z@\fi
-  \immediate\write\@auxout{\string\lg@seitenrest{\thepage}{\the\dimen@}}\endgroup}{}{}
-\newenvironment{Fuellen}[1][1.6]{\par\addvspace{\lggrafikabstand}\def\lg@fmax{#1}\stepcounter{lgfuell}%
+  \immediate\write\@auxout{\string\lg@seitenrest{\the\c@page}{\the\dimen@}}\endgroup}{}{}
+\NewDocumentEnvironment{Fuellen}{O{1.6}O{0.8}}{\par\addvspace{\lggrafikabstand}\def\lg@fmax{#1}\def\lg@fmin{#2}\stepcounter{lgfuell}%
   \lg@fuelltrue\begin{lrbox}{\lg@fbox}\ignorespaces}{\unskip\end{lrbox}\lg@fuellplatziere}
+\newcommand{\lg@rest}[1]{\@ifundefined{lg@rest@#1}{0pt}{\csname lg@rest@#1\endcsname}}
 \newcommand{\lg@fuellplatziere}{\edef\lg@id{\the\value{lgfuell}}\def\lg@s{1}%
   \lg@fh=\dimexpr\ht\lg@fbox+\dp\lg@fbox\relax
   \ifdim\lg@fh>\z@\ifdim\wd\lg@fbox>\z@
   \@ifundefined{lg@fs@\lg@id}{}{%
-    \edef\lg@sp{\csname lg@fsc@\lg@id\endcsname}%
-    \@ifundefined{lg@rest@\csname lg@fs@\lg@id\endcsname}{\def\lg@r{0pt}}{\edef\lg@r{\csname lg@rest@\csname lg@fs@\lg@id\endcsname\endcsname}}%
-    \edef\lg@s{\fpeval{max(1,min(\lg@fmax,\linewidth/\wd\lg@fbox,(\lg@fh*\lg@sp+\lg@r-4pt)/\lg@fh))}}}%
+    \edef\lg@p{\csname lg@fs@\lg@id\endcsname}\edef\lg@sp{\csname lg@fsc@\lg@id\endcsname}%
+    % Oberkante des Satzspiegels (von unten gemessen); liegt die Grafik oben auf ihrer Seite, Vorseite prüfen
+    \lg@ftop=\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax
+    \edef\lg@s{\fpeval{max(1,min(\lg@fmax,\linewidth/\wd\lg@fbox,(\lg@fh*\lg@sp+\lg@rest{\lg@p}-4pt)/\lg@fh))}}%
+    \ifnum\lg@p>1
+      \ifdim\dimexpr\csname lg@fy@\lg@id\endcsname sp\relax>\dimexpr\lg@ftop-2cm\relax
+        \edef\lg@sv{\fpeval{min(\linewidth/\wd\lg@fbox,(\lg@rest{\the\numexpr\lg@p-1\relax}-2\lggrafikabstand-6pt)/\lg@fh)}}%
+        \ifdim\lg@sv pt<\lg@fmin pt\else\let\lg@s\lg@sv\fi
+      \fi
+    \fi}%
   \fi\fi
-  \protected@write\@auxout{}{\string\lg@fuellinfo{\lg@id}{\thepage}{\lg@s}}%
+  \pdfsavepos\protected@write\@auxout{}{\string\lg@fuellinfo{\lg@id}{\noexpand\the\c@page}{\lg@s}{\noexpand\the\pdflastypos}}%
   \noindent\makebox[\linewidth][c]{\scalebox{\lg@s}{\usebox{\lg@fbox}}}\par\addvspace{\lggrafikabstand}}
 \AtEndOfPackage{\AtBeginDocument{%
   \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld\do{%
