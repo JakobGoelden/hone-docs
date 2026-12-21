@@ -170,6 +170,10 @@
 % Kein dichter Text in Kästen (Wunsch 21.12.): ein Absatz mit mehr als \lsdichtmax Zeilen außerhalb einer Liste
 % gibt eine Warnung; dann in Stichpunkte zerlegen (Begriff fett vorne, ein Gedanke pro Punkt). Nur mit klarem Grund
 % (z. B. Zitat, Gesetzestext) stehen lassen; \renewcommand{\lsdichtmax}{99} schaltet die Prüfung ab.
+% \lsAnhang[Beschreibung]{datei.md}: hängt eine Datei unsichtbar ans PDF (PDF-Anhang, nicht auf der Seite),
+%   z. B. maschinenlesbare Regeln für eine KI. Lesen: pdfdetach -list / -saveall, oder Anhang-Leiste im Viewer.
+\RequirePackage{embedfile}
+\newcommand{\lsAnhang}[2][]{\embedfile[desc={#1},mimetype=text/markdown,afrelationship=/Supplement]{#2}}
 \newif\ifls@imkasten\newcommand{\lsdichtmax}{2}
 \AddToHook{para/after}{\ifls@imkasten\ifnum\@listdepth=0 \ifnum\prevgraf>\lsdichtmax\relax\edef\ls@zl{\the\prevgraf}%
   \PackageWarningNoLine{lern-schlicht}{Dichter Absatz im Kasten (\ls@zl\space Zeilen, vor Zeile \the\inputlineno): in Stichpunkte zerlegen}\fi\fi\fi}
