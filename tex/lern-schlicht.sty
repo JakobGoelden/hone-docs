@@ -202,7 +202,9 @@
 \renewcommand{\SchritteNeu}{\setcounter{lsschritt}{0}}
 
 % ---- Kleinkram
-\renewcommand{\luecke}[1]{\tcbox[on line,colback=ls-seite,colframe=ls-akzent!60!ls-seite,boxrule=0.5pt,arc=1pt,
+% \luecke schreibt die Lage seines Rahmens ins Log (LSLUECKE Seite x), damit pruefe_ausrichtung.py am Zeilenanfang
+% den Rahmen (auf der Achse) statt des eingerückten Texts misst.
+\renewcommand{\luecke}[1]{\leavevmode\pdfsavepos\write-1{LSLUECKE \the\c@page\space\the\pdflastxpos\space\the\pdflastypos}\tcbox[on line,colback=ls-seite,colframe=ls-akzent!60!ls-seite,boxrule=0.5pt,arc=1pt,
   left=3pt,right=3pt,top=0pt,bottom=0pt]{\color{ls-akzent}\footnotesize\bfseries #1}}
 \renewcommand{\marke}[1]{\textbf{\color{ls-akzent}#1}}
 \renewcommand{\hinweis}[1]{{\color{ls-grau}\small #1}}

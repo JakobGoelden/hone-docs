@@ -22,7 +22,7 @@
 %     Spalten = erste Liste (Überschrift im Kasten, Kopf grau, Stichpunkte optional); Zeilen = Merkmale.
 %     Ein Wert mit Komma kommt in {...}. Optionen: form=tabelle|karten|gegenueber (nur 2 Spalten).
 %     Pyramide-Optionen: form=trapez|balken|nummer|schichten (gleich breite Balken, keine Rangfolge), spitze=warn (oberste Stufe in Warnfarbe), breite=<cm>, notiz=<cm>
-%   \begin{Bloecke}[breite=<cm>, spalten=<n>, luecke=<cm>] ... \end{Bloecke}
+%   \begin{Bloecke}[breite=<cm>, spalten=<n>, luecke=<cm>] ... \end{Bloecke}   (Standardbreite = Satzspiegel)
 %     Freies Block-Raster wie HTML-Zeilen: beliebig viele \Reihe untereinander, alle Kanten liegen auf einem
 %     gemeinsamen Spaltenraster (Standard 12 Spalten), daher immer bündig.
 %     \Reihe[breiten={4,8}, hervor=<Nr.>]{Titel/Kopf/{Punkte}, ...}
@@ -176,7 +176,7 @@
   /utils/exec={\ifx\lg@pk\@empty\else\pgfkeysalso{lg punkte,text width={\lg@pkb-10pt-0.5pt}}\fi}]
   (lg@ub) at (\lg@x,#1) {\lg@u\ifx\lg@pk\@empty\else\vspace{1pt}\lg@pk\fi};}
 \newcommand{\Prozess}[2][]{%
-  \def\lg@form{kette}\def\lg@W{14.2}\def\lg@pr{6}\def\lg@hv{0}%
+  \def\lg@form{kette}\pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@pr{6}\def\lg@hv{0}%
   \pgfkeys{/lerngrafik,#1}%
   \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
   % Schrift nie kleiner als footnotesize: passt der längste Name nicht, werden die Pfeile breiter (früher umbrechen)
@@ -242,7 +242,7 @@
 \newcommand{\lg@kopf}{{\small\bfseries\color{ls-akzent}\lg@t}\ifx\lg@q\@empty\else\hskip.5em plus .2em\relax{\color{ls-grau}\lg@q}\fi}
 \newcommand{\lg@ast}{\lg@punkte\lg@kopf\ifx\lg@pk\@empty\else\lgStichkasten{\lg@pk}\fi}
 \newcommand{\Mindmap}[3][]{%
-  \def\lg@form{kasten}\def\lg@W{14.2}%
+  \def\lg@form{kasten}\pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}%
   \pgfkeys{/lerngrafik,#1}%
   \foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@n{\lg@c}}%
   \pgfmathtruncatemacro{\lg@nl}{ceil(\lg@n/2)}\pgfmathtruncatemacro{\lg@nr}{\lg@n-\lg@nl}%
@@ -352,7 +352,7 @@
 \newcommand{\lg@zpunkt}[1]{\fill[ls-seite] (#1) circle (4pt);\fill[ls-akzent] (#1) circle (2.6pt);
   \ifnum\lg@i=\lg@hv\relax\draw[ls-akzent,line width=0.9pt] (#1) circle (5.5pt);\fi}
 \newcommand{\Zeitstrahl}[2][]{%
-  \def\lg@form{mitte}\def\lg@hv{0}\def\lg@W{14.2}\pgfkeys{/lerngrafik,#1}%
+  \def\lg@form{mitte}\def\lg@hv{0}\pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\pgfkeys{/lerngrafik,#1}%
   \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@n{\lg@cc}}%
   \begin{tikzpicture}
     \def\lg@tmp{mitte}\ifx\lg@form\lg@tmp
@@ -444,7 +444,7 @@
 % Zeilenhöhe = höchste Zelle der Zeile (gemessen), nichts überlappt.
 \newcommand{\lg@tief}[1]{\pgfextracty{\lg@len}{\pgfpointanchor{#1}{south}}\ifdim\lg@len<\lg@ya\xdef\lg@ya{\the\lg@len}\fi}
 \newcommand{\Vergleich}[3][]{%
-  \def\lg@form{tabelle}\def\lg@W{14.2}\pgfkeys{/lerngrafik,#1}%
+  \def\lg@form{tabelle}\pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\pgfkeys{/lerngrafik,#1}%
   \foreach \lg@x [count=\lg@cc] in {#2}{\xdef\lg@m{\lg@cc}}%
   % Prüfung: jede Merkmalszeile braucht genau so viele Werte wie Spalten (Komma im Wert -> {…}), sonst Warnung im Log
   \foreach \lg@t/\lg@v in {#3}{\gdef\lg@vz{0}\foreach \lg@w [count=\lg@c] in \lg@v {\xdef\lg@vz{\lg@c}}%
@@ -520,11 +520,13 @@
       (#5p) at ([yshift=-3pt]#5.south west) {\lg@pk};
     \coordinate (#5u) at (#5p.south west);\fi}
 \newlength{\lg@by}\newlength{\lg@bmin}
+% Breite = Satzspiegel (minus Linienstärke), damit linke und rechte Blockkante genau auf den Textkanten liegen.
 \newenvironment{Bloecke}[1][]{\par\addvspace{\lggrafikabstand}\noindent
-  \def\lg@W{14.2}\def\lg@gap{0.35}\def\lg@G{12}\pgfkeys{/lerngrafik,#1}%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@gap{0.35}\def\lg@G{12}\pgfkeys{/lerngrafik,#1}%
   \pgfmathsetmacro{\lg@cw}{(\lg@W-(\lg@G-1)*\lg@gap)/\lg@G}%
   \global\lg@by=0pt\gdef\lg@rz{0}%
-  \begin{tikzpicture}}{\end{tikzpicture}\par\addvspace{\lggrafikabstand}}
+  \begin{lrbox}{\lg@gbox}\begin{tikzpicture}}{\end{tikzpicture}\end{lrbox}%
+  \makebox[\linewidth][c]{\lg@markbox{\lg@gbox}{1}\usebox{\lg@gbox}}\par\addvspace{\lggrafikabstand}}
 \newcommand{\Reihe}[2][]{%
   \def\lg@br{}\def\lg@hv{0}\pgfkeys{/lerngrafik,#1}%
   \pgfmathtruncatemacro{\lg@rzn}{\lg@rz+1}\xdef\lg@rz{\lg@rzn}%
@@ -634,6 +636,15 @@
 \newsavebox{\lg@gbox}\newif\iflg@neben\newlength{\lg@zb}\newcount\lg@zelle
 \newif\iflg@fuell
 \newcommand{\lg@vor}{\iflg@fuell\else\iflg@neben\else\par\addvspace{\lggrafikabstand}\fi\fi}
+% Jede platzierte Grafik schreibt ihre Lage ins Log (LGBOX Seite x y Breite Höhe Tiefe, x/y in sp ab links unten),
+% damit pruefe_ausrichtung.py Text in Grafiken von Fließtext unterscheidet und die Mitte der Grafik prüft.
+\newcommand{\lg@markbox}[2]{\edef\lg@md{\the\dimexpr#2\wd#1\relax\space\the\dimexpr#2\ht#1\relax\space\the\dimexpr#2\dp#1\relax}%
+  \pdfsavepos\expandafter\lg@mschreib\expandafter{\lg@md}}
+\newcommand{\lg@mschreib}[1]{\write-1{LGBOX \the\c@page\space\the\pdflastxpos\space\the\pdflastypos\space#1}}
+% Einrasten: eine Grafik, die bis auf 3 % so breit ist wie der Satzspiegel, wird exakt auf Satzspiegelbreite skaliert,
+% damit ihre Kanten genau auf den Textkanten liegen (knapp daneben sieht schief aus). Ergebnis-Faktor in \lg@er.
+\newcommand{\lg@einrasten}[1]{\def\lg@er{1}\ifdim#1>\z@
+  \ifdim#1>0.97\linewidth\ifdim#1<1.03\linewidth\edef\lg@er{\fpeval{\strip@pt\linewidth/\strip@pt\dimexpr#1\relax}}\fi\fi\fi}
 \newcommand{\lg@platziere}{\iflg@fuell\usebox{\lg@gbox}\else\lg@platziere@\fi}
 \newcommand{\lg@platziere@}{\iflg@neben
     % nebeneinander: Zelle gleicher Breite, vertikal mittig; zu breite Grafik wird auf Zellbreite verkleinert
@@ -641,12 +652,13 @@
     \begin{minipage}[c]{\lg@zb}\centering
       \ifdim\wd\lg@gbox>\lg@zb
         \ifdim\wd\lg@gbox>1.35\lg@zb\PackageWarning{lern-grafik}{Grafik nebeneinander stark verkleinert (Schrift zu klein), lieber untereinander}\fi
-        \resizebox{\lg@zb}{!}{\usebox{\lg@gbox}}\else\usebox{\lg@gbox}\fi
+        \resizebox{\lg@zb}{!}{\usebox{\lg@gbox}}\else\lg@markbox{\lg@gbox}{1}\usebox{\lg@gbox}\fi
     \end{minipage}%
   \else
-    \ifdim\wd\lg@gbox>\dimexpr\linewidth+0.5pt\relax
+    \ifdim\wd\lg@gbox>1.03\linewidth   % bis 3 % zu breit rastet sie ein (siehe \lg@einrasten)
       \PackageWarning{lern-grafik}{Grafik ist \the\dimexpr\wd\lg@gbox-\linewidth\relax\space breiter als der Satzspiegel}\fi
-    \noindent\makebox[\linewidth][c]{\usebox{\lg@gbox}}\par\addvspace{\lggrafikabstand}\fi}
+    \lg@einrasten{\wd\lg@gbox}%
+    \noindent\makebox[\linewidth][c]{\lg@markbox{\lg@gbox}{\lg@er}\scalebox{\lg@er}{\usebox{\lg@gbox}}}\par\addvspace{\lggrafikabstand}\fi}
 % \begin{Nebeneinander}[<Anzahl>] \Kreislauf{..}{..} \Pyramide{..} \end{Nebeneinander}
 %   Grafiken in gleich breiten Spalten nebeneinander, jede mittig in ihrer Spalte, vertikal mittig (Standard 2).
 \newenvironment{Nebeneinander}[1][2]{\par\addvspace{\lggrafikabstand}\noindent
@@ -685,7 +697,8 @@
     \fi}%
   \fi\fi
   \pdfsavepos\protected@write\@auxout{}{\string\lg@fuellinfo{\lg@id}{\noexpand\the\c@page}{\lg@s}{\noexpand\the\pdflastypos}}%
-  \noindent\makebox[\linewidth][c]{\scalebox{\lg@s}{\usebox{\lg@fbox}}}\par\addvspace{\lggrafikabstand}}
+  \lg@einrasten{\dimexpr\lg@s\wd\lg@fbox\relax}\edef\lg@s{\fpeval{\lg@s*\lg@er}}%
+  \noindent\makebox[\linewidth][c]{\lg@markbox{\lg@fbox}{\lg@s}\scalebox{\lg@s}{\usebox{\lg@fbox}}}\par\addvspace{\lggrafikabstand}}
 \AtEndOfPackage{\AtBeginDocument{%
   \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld\do{%
     \expandafter\xpretocmd\csname\lg@cmd\endcsname{\lg@vor\begin{lrbox}{\lg@gbox}}{}{}%
