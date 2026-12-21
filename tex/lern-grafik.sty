@@ -35,6 +35,11 @@
 %     Pfeil zwischen zwei Knoten mit Beschriftung. Beim Bauen wird geprüft, ob der Text einen Kasten berührt:
 %     dann Warnung "lern-grafik: ... überlappt ..." im Log. Regel: Lücke breiter machen oder Text kürzen, nie überlappen lassen.
 %   \lgPruefe{Knoten}{Knoten, Knoten, ...}   prüft beliebige Knoten (z. B. freie Beschriftungen) auf Überlappung.
+%   \lgGerade{von}{nach}   warnt bei fast-, aber nicht ganz geraden Pfeilen (in \lgPfeil automatisch).
+%   Regeln für freie Grafiken (21.12.): Pfeile mit Stil "lg pfeil" (2.5pt Abstand zum Rand, nie in den Knoten);
+%     zwischen Knoten auf einem Ring: to[bend left=..] zwischen den Knotennamen (endet am Rand, nicht über Winkel);
+%     sonst nur waagrecht/senkrecht oder eckig (-| |-), keine schrägen Geraden; jede Beschriftung mit \lgPruefe prüfen;
+%     asymmetrische Grafik mit unsichtbarem \path auf der Gegenseite symmetrisch machen, damit sie mittig sitzt.
 %   \lgStichkasten{Inhalt}   der eine gestrichelte Stichpunktkasten (Stil "lg punkte") für Text in beliebigen Knoten;
 %     jeder Grafiktyp nutzt ihn oder den TikZ-Stil "lg punkte" für Stichpunkte, nie lose Stichpunkte.
 %   \begin{Nebeneinander}[n] ... \end{Nebeneinander}   n Grafiken nebeneinander (Standard 2), je mittig in gleich breiten Spalten.\n%   \Vierfeld[x={Achse rechts}, y={Achse oben}]{Titel/Kopf/{Punkte}/Ton, ...}   (genau 4 Felder: oben links, oben rechts,
@@ -563,20 +568,32 @@
   \end{tikzpicture}}
 % ---------------------------------------------------------------- Pfeile mit Text + Überlappungsprüfung
 \newdimen\lg@ax\newdimen\lg@aX\newdimen\lg@ay\newdimen\lg@aY\newdimen\lg@bx\newdimen\lg@bX\newdimen\lg@by\newdimen\lg@bY
-\tikzset{lg pfeil/.style={-{Stealth[length=5pt]},ls-grau,line width=0.7pt},
+% Pfeile halten immer 2.5pt Abstand zum Knotenrand (nie in den Knoten hinein, überall gleich).
+\tikzset{lg pfeil/.style={-{Stealth[length=5pt]},ls-grau,line width=0.7pt,shorten >=2.5pt,shorten <=2.5pt},
   lg pfeiltext/.style={font=\scriptsize,inner sep=1.5pt,fill=ls-seite,align=center}}
-\newcommand{\lg@ueber}[2]{% warnt, wenn Knoten #1 und #2 sich überlappen (1pt Toleranz)
+\newcommand{\lg@ueber}[2]{% warnt, wenn Knoten #1 und #2 sich überlappen oder näher als 1 mm kommen (Mindestabstand, 21.12.)
   \pgfextractx{\lg@ax}{\pgfpointanchor{#1}{south west}}\pgfextracty{\lg@ay}{\pgfpointanchor{#1}{south west}}%
   \pgfextractx{\lg@aX}{\pgfpointanchor{#1}{north east}}\pgfextracty{\lg@aY}{\pgfpointanchor{#1}{north east}}%
   \pgfextractx{\lg@bx}{\pgfpointanchor{#2}{south west}}\pgfextracty{\lg@by}{\pgfpointanchor{#2}{south west}}%
   \pgfextractx{\lg@bX}{\pgfpointanchor{#2}{north east}}\pgfextracty{\lg@bY}{\pgfpointanchor{#2}{north east}}%
-  \ifdim\dimexpr\lg@ax+1pt\relax<\lg@bX\ifdim\dimexpr\lg@aX-1pt\relax>\lg@bx
-    \ifdim\dimexpr\lg@ay+1pt\relax<\lg@bY\ifdim\dimexpr\lg@aY-1pt\relax>\lg@by
-      \PackageWarningNoLine{lern-grafik}{Text '#1' ueberlappt '#2' (\the\inputlineno)}\fi\fi\fi\fi}
+  \ifdim\dimexpr\lg@ax-1mm\relax<\lg@bX\ifdim\dimexpr\lg@aX+1mm\relax>\lg@bx
+    \ifdim\dimexpr\lg@ay-1mm\relax<\lg@bY\ifdim\dimexpr\lg@aY+1mm\relax>\lg@by
+      \PackageWarningNoLine{lern-grafik}{Text '#1' ueberlappt '#2' oder ist naeher als 1 mm (\the\inputlineno)}\fi\fi\fi\fi}
 \newcommand{\lgPruefe}[2]{\foreach \lg@o in {#2}{\lg@ueber{#1}{\lg@o}}}
+% \lgGerade{Punkt}{Punkt}: warnt, wenn eine Gerade FAST waagrecht/senkrecht ist (0.5..15 Grad daneben): sieht schief aus.
+%   Dann exakt ausrichten (gleiche x bzw. y), eckig führen (-| oder |-) oder bewusst als Bogen (to[bend left]).
+\newcommand{\lgGerade}[2]{\path (#1) coordinate (lg@s1) (#2) coordinate (lg@s2);%
+  \pgfextractx{\lg@ax}{\pgfpointanchor{lg@s1}{center}}\pgfextracty{\lg@ay}{\pgfpointanchor{lg@s1}{center}}%
+  \pgfextractx{\lg@bx}{\pgfpointanchor{lg@s2}{center}}\pgfextracty{\lg@by}{\pgfpointanchor{lg@s2}{center}}%
+  \lg@aX=\dimexpr\lg@bx-\lg@ax\relax\ifdim\lg@aX<0pt \lg@aX=-\lg@aX\fi
+  \lg@aY=\dimexpr\lg@by-\lg@ay\relax\ifdim\lg@aY<0pt \lg@aY=-\lg@aY\fi
+  \ifdim\lg@aX>0.5pt\ifdim\lg@aY>0.5pt
+    \ifdim\lg@aX<0.27\lg@aY\PackageWarningNoLine{lern-grafik}{Pfeil '#1' -> '#2' ist fast senkrecht, aber schief: exakt ausrichten (\the\inputlineno)}\fi
+    \ifdim\lg@aY<0.27\lg@aX\PackageWarningNoLine{lern-grafik}{Pfeil '#1' -> '#2' ist fast waagrecht, aber schief: exakt ausrichten (\the\inputlineno)}\fi
+  \fi\fi}
 \NewDocumentCommand{\lgPfeil}{O{lg pfeil} m m m O{above} O{ls-grau}}{%
   \draw[#1] (#2) -- node[#5,lg pfeiltext,text=#6] (lg@pt) {#4} (#3);
-  \lg@ueber{lg@pt}{#2}\lg@ueber{lg@pt}{#3}}
+  \lg@ueber{lg@pt}{#2}\lg@ueber{lg@pt}{#3}\lgGerade{#2}{#3}}
 % ---------------------------------------------------------------- Vierfeld (2x2-Matrix, z. B. Risikomatrix)
 \newcommand{\lg@vfinhalt}{\lg@punkte{\small\bfseries\color{ls-akzent}\lg@t}\ifx\lg@q\@empty\else\hskip.5em plus .2em\relax{\color{ls-grau}\lg@q}\fi
   \ifx\lg@pk\@empty\else\lgStichkasten{\lg@pk}\fi}
