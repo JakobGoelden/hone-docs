@@ -1,6 +1,6 @@
 ---
-name: lerndokument
-description: Use whenever you make or restyle a study PDF (summary, Zusammenfassung, handout, Lernzettel, exam cheat sheet / Hilfsblatt). Builds it with the lern-* LaTeX styles and the fixed graphic types of lern-grafik instead of an ad-hoc preamble or hand-made TikZ.
+name: hone-docs
+description: Use whenever you make or restyle a PDF document (study notes, Zusammenfassung, handout, report, manifesto, exam cheat sheet / Hilfsblatt). Builds it with the lern-* LaTeX styles and the fixed graphic types of lern-grafik instead of an ad-hoc preamble or hand-made TikZ.
 ---
 
 # Lerndokumente mit den lern-Vorlagen

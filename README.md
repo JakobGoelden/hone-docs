@@ -1,7 +1,7 @@
-# lerndokument-skill
+# hone-docs
 
-Ruhige LaTeX-Vorlagen für Lernzettel und ein [Claude Code](https://claude.com/claude-code)-Skill, der sie automatisch benutzt.
-*Calm LaTeX templates for study notes, plus a Claude Code skill that uses them (German UI).*
+Ruhige LaTeX-Vorlagen für Dokumente aller Art (Lernzettel, Handouts, Berichte, Manifeste) und ein [Claude Code](https://claude.com/claude-code)-Skill, der sie automatisch benutzt. Teil des Arbeitsablaufs **Hone**.
+*Calm LaTeX templates for any document (study notes, handouts, reports, manifestos), plus a Claude Code skill that uses them. Part of the Hone workflow (German UI).*
 
 - **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
 - **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
@@ -24,10 +24,10 @@ Dieselben Grafiken in Cozy, Modern und Modern hell (die Farben kommen aus dem St
 
 ## Installation
 ```bash
-git clone https://github.com/JakobGoelden/lerndokument-skill.git
-cd lerndokument-skill && ./install.sh
+git clone https://github.com/JakobGoelden/hone-docs.git
+cd hone-docs && ./install.sh
 ```
-`install.sh` verlinkt `tex/` ins TEXMFHOME und `skill/lerndokument` nach `~/.claude/skills/` (vorhandenes wird vorher gesichert; Ziele über `TEXZIEL`/`SKILLZIEL` änderbar).
+`install.sh` verlinkt `tex/` ins TEXMFHOME und `skill/hone-docs` nach `~/.claude/skills/` (vorhandenes wird vorher gesichert; Ziele über `TEXZIEL`/`SKILLZIEL` änderbar).
 Braucht pdflatex mit TikZ, `mathpazo`/Helvetica (z. B. `texlive-latex-extra texlive-pictures texlive-fonts-recommended`). lualatex wird nicht unterstützt.
 
 ## Benutzen
