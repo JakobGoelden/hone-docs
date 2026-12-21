@@ -611,8 +611,14 @@
 % Jede Grafik bekommt oben und unten Luft (\addvspace: nimmt das Maximum, stapelt nicht doppelt).
 \newlength{\lggrafikabstand}\setlength{\lggrafikabstand}{12pt}
 \RequirePackage{xpatch}
+% Jede Grafik wird gemessen und erzwungen mittig auf den Satzspiegel gesetzt (Wunsch 21.12.: Grafiken
+% immer zentriert). Ist sie breiter als der Satzspiegel: Warnung im Log (Typ verkleinern/umbrechen, nie stehen lassen).
+\newsavebox{\lg@gbox}
+\newcommand{\lg@platziere}{\ifdim\wd\lg@gbox>\dimexpr\linewidth+0.5pt\relax
+    \PackageWarning{lern-grafik}{Grafik ist \the\dimexpr\wd\lg@gbox-\linewidth\relax\space breiter als der Satzspiegel}\fi
+  \noindent\makebox[\linewidth][c]{\usebox{\lg@gbox}}\par\addvspace{\lggrafikabstand}}
 \AtEndOfPackage{\AtBeginDocument{%
   \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich\do{%
-    \expandafter\xpretocmd\csname\lg@cmd\endcsname{\par\addvspace{\lggrafikabstand}\noindent}{}{}%
-    \expandafter\xapptocmd\csname\lg@cmd\endcsname{\par\addvspace{\lggrafikabstand}}{}{}}}}
+    \expandafter\xpretocmd\csname\lg@cmd\endcsname{\par\addvspace{\lggrafikabstand}\begin{lrbox}{\lg@gbox}}{}{}%
+    \expandafter\xapptocmd\csname\lg@cmd\endcsname{\end{lrbox}\lg@platziere}{}{}}}}
 \endinput
