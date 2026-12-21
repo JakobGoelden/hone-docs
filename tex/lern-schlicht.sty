@@ -18,6 +18,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-schlicht}[2026/12/15 ruhige Lernvorlage]
 \RequirePackage{xcolor,tcolorbox,needspace,ragged2e,geometry,fancyhdr,enumitem,microtype}
+% Ausrichtung exakt an der Achse: kein optischer Randausgleich (microtype schöbe T, A, 1, \enquote um bis zu 3 pt
+% über die Textkante; Jakob will geometrisch bündige Kanten, geprüft mit pruefe_ausrichtung.py, 21.12.2026)
+\microtypesetup{protrusion=false}
 
 % ---- Optionen
 \def\ls@grund{}\def\ls@hell{}\def\ls@palette{nachtblau}\newif\ifls@breit
