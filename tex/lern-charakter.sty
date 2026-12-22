@@ -1,0 +1,135 @@
+% lern-charakter.sty -- Charakter für lern-schlicht: Optionen a (Linie), b (Fläche), c (Groß); Textur lampe|streifen|guilloche|leinen|hoehen|hoehenvoll (Höhenlinien aus lern-hoehenlinien.tex, erzeugt mit hoehenlinien.py)
+\ProvidesPackage{lern-charakter}
+\def\lc@v{a}
+\DeclareOption{a}{\def\lc@v{a}}\DeclareOption{b}{\def\lc@v{b}}\DeclareOption{c}{\def\lc@v{c}}
+\def\lc@tx{}
+\DeclareOption{lampe}{\def\lc@tx{lampe}}\DeclareOption{streifen}{\def\lc@tx{streifen}}
+\DeclareOption{guilloche}{\def\lc@tx{guilloche}}\DeclareOption{leinen}{\def\lc@tx{leinen}}\DeclareOption{hoehenvoll}{\def\lc@tx{hoehenvoll}}\DeclareOption{hoehen}{\def\lc@tx{hoehen}}\DeclareOption{deco}{\def\lc@tx{deco}}\DeclareOption{punkte}{\def\lc@tx{punkte}}\DeclareOption{rahmen}{\def\lc@tx{rahmen}}
+\ProcessOptions\relax
+\RequirePackage{tikz}
+\newif\iflc@inbox
+% Stichpunktregel erzwungen: jede Liste außerhalb eines Textblocks steht automatisch in einem (nie lose Stichpunkte).
+\AtBeginDocument{\let\lc@itz\itemize\let\lc@enditz\enditemize\let\lc@enu\enumerate\let\lc@endenu\endenumerate
+  \renewenvironment{itemize}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\begin{tcolorbox}[ls/neutral]\fi\lc@itz}%
+    {\lc@enditz\if1\lc@wrap\end{tcolorbox}\fi}%
+  \renewenvironment{enumerate}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\begin{tcolorbox}[ls/neutral]\fi\lc@enu}%
+    {\lc@endenu\if1\lc@wrap\end{tcolorbox}\fi}}
+% --- EIN Textblock für alles (Regel wie lg punkte in lern-grafik): gestrichelter Rahmen über die volle Breite,
+%     leise Fläche in Blockfarbe, gleiche Innenabstände, gleicher Abstand nach außen (12 pt). Karte, Merke, Achtung
+%     im Kasten nutzen nur diesen Stil; Farbe = Bedeutung (Fond neutral, Akzent wichtig, Warn Fehler).
+\tcbset{ls/textblock/.style={enhanced,breakable,frame hidden,colback=#1!14!ls-seite,arc=2pt,
+  boxsep=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt,before skip=12pt,after skip=12pt,colupper=ls-text,
+  halign=flush left,parbox=false,borderline={0.6pt}{0pt}{#1!55!ls-seite,dash pattern=on 2.5pt off 1.8pt},
+  before upper pre={\setlength{\ls@luft}{\dimexpr\ls@luft+10pt\relax}\lc@inboxtrue},code={\ls@imkastentrue}},
+  ls/textblock/.default=ls-linie}
+\tcbset{ls/neutral/.style={ls/textblock={ls-linie},colback=ls-fond!60!ls-seite,borderline={0.6pt}{0pt}{ls-linie!80!ls-grau,dash pattern=on 2.5pt off 1.8pt}}}
+\renewtcolorbox{karte}[1][]{ls/neutral,
+  before upper={\lc@inboxtrue\if\relax\detokenize{#1}\relax\else{\bfseries #1}\par\vspace{3pt}\fi}}
+\def\lc@tmp{a}\ifx\lc@v\lc@tmp
+% ===== A: Linie – Akzentbalken im Kopf, Haarlinie unter Abschnittstiteln, Tabellenkopf mit Akzentlinie
+\renewcommand{\Kopf}[3]{\ls@setfach{#1}{#2}\thispagestyle{fancy}%
+  \noindent{\color{ls-akzent}\rule{2.2cm}{3pt}}\par\vspace{10pt}
+  \noindent\ls@lbl{ls-akzent}{#2}\par\vspace{4pt}
+  \noindent{\fontsize{26}{31}\selectfont\bfseries\color{ls-text}#1}\par\vspace{6pt}
+  \noindent{\color{ls-grau}#3}\par\vspace{18pt}}
+\renewcommand{\ls@titel}[2]{\stepcounter{lsabschnitt}\setcounter{lsschritt}{0}%
+  \noindent\llap{{\LARGE\bfseries\color{ls-akzent}\arabic{lsabschnitt}}\hspace{\ls@luft}}%
+  {\LARGE\bfseries\color{ls-text}#2}\par\nobreak\vspace{3pt}
+  \noindent{\color{ls-linie}\rule{\linewidth}{0.6pt}}\par\nobreak
+  \if\relax\detokenize{#1}\relax\else{\parskip=0pt\noindent\color{ls-grau}\small\itshape #1\par}\nobreak\fi
+  \vspace{5pt}\nobreak}
+\renewcommand{\tkopf}{\rowcolor{ls-seite}}
+\renewcommand{\tk}[1]{\leavevmode{\bfseries\color{ls-akzent}#1}}
+\fi
+\def\lc@tmp{b}\ifx\lc@v\lc@tmp
+% ===== B: Fläche – Kopf auf Farbband über die ganze Breite, Nummer im gefüllten Quadrat, Merke getönt
+\renewcommand{\Kopf}[3]{\ls@setfach{#1}{#2}\thispagestyle{fancy}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ls-fond,opacity=0.78] (current page.north west) rectangle ([yshift=-6.6cm]current page.north east);
+    \fill[ls-akzent] ([yshift=-6.6cm]current page.north west) rectangle ([yshift=-6.7cm]current page.north east);
+  \end{tikzpicture}%
+  \vspace*{-4pt}\noindent\ls@lbl{ls-akzent}{#2}\par\vspace{4pt}
+  \noindent{\fontsize{26}{31}\selectfont\bfseries\color{ls-text}#1}\par\vspace{6pt}
+  \noindent{\color{ls-grau}#3}\par\vspace{40pt}}
+\renewcommand{\ls@titel}[2]{\stepcounter{lsabschnitt}\setcounter{lsschritt}{0}%
+  \noindent\llap{\raisebox{-3pt}{\tikz\node[fill=ls-akzent,text=ls-seite,minimum size=19pt,inner sep=0pt,font=\large\bfseries]{\arabic{lsabschnitt}};}\hspace{\ls@luft}}%
+  {\LARGE\bfseries\color{ls-text}#2}\par\nobreak
+  \if\relax\detokenize{#1}\relax\else{\parskip=0pt\noindent\color{ls-grau}\small\itshape #1\par}\nobreak\fi
+  \vspace{6pt}\nobreak}
+\renewtcolorbox{merke}[1][Note]{ls/textblock={ls-akzent},ls/rand={ls-akzent}{#1}}
+\renewtcolorbox{falle}[1][Warn]{ls/textblock={ls-warn},ls/rand={ls-warn}{#1}}
+% Etiketten international und kurz (Wunsch 21.12.): Def, Note, Warn, Ex, Info
+\renewtcolorbox{definition}[1]{ls/base,before upper={{\bfseries #1}\par\vspace{1pt}},ls/rand={ls-grau}{Def}}
+\renewtcolorbox{beispiel}[1][Ex]{ls/base,ls/rand={ls-grau}{#1}}
+\renewtcolorbox{extra}[1][Info]{ls/base,ls/rand={ls-grau}{#1},fontupper=\small,coltext=ls-grau}
+\renewcommand{\tkopf}{\rowcolor{ls-akzent!18!ls-seite}}
+\fi
+\def\lc@tmp{c}\ifx\lc@v\lc@tmp
+% ===== C: Groß – Titel groß, Abschnittsnummer groß und leicht in der Randspalte, Etiketten mit Linie
+\renewcommand{\Kopf}[3]{\ls@setfach{#1}{#2}\thispagestyle{fancy}%
+  \noindent\llap{\ls@lbl{ls-akzent}{#2}\hspace{\ls@luft}}{\fontsize{34}{38}\selectfont\bfseries\color{ls-text}#1}\par\vspace{8pt}
+  \noindent{\large\color{ls-grau}#3}\par\vspace{20pt}}
+\renewcommand{\ls@titel}[2]{\stepcounter{lsabschnitt}\setcounter{lsschritt}{0}%
+  \noindent\llap{{\fontsize{40}{40}\selectfont\color{ls-akzent!55!ls-seite}\arabic{lsabschnitt}}\hspace{\ls@luft}}%
+  {\LARGE\bfseries\color{ls-text}#2}\par\nobreak
+  \if\relax\detokenize{#1}\relax\else{\parskip=0pt\noindent\color{ls-grau}\small\itshape #1\par}\nobreak\fi
+  \vspace{8pt}\nobreak}
+\tcbset{ls/rand/.style 2 args={before upper pre={\ls@marke{\ls@lbl{#1}{#2}\par\vspace{1pt}{\color{#1}\rule{1.2cm}{0.8pt}}}}}}
+\renewtcolorbox{merke}[1][Note]{ls/base,ls/rand={ls-akzent}{#1}}
+\renewtcolorbox{falle}[1][Warn]{ls/base,ls/rand={ls-warn}{#1}}
+\renewtcolorbox{beispiel}[1][Ex]{ls/base,ls/rand={ls-grau}{#1}}
+\fi
+% ===== Höhenlinien über die ganze Seite, haarfein (Runde 3: Wahl für Luxe)
+\def\lc@tmp{hoehenvoll}\ifx\lc@tx\lc@tmp
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.south west)},x=1cm,y=1cm,ls-akzent!11!ls-seite,line width=0.18pt]
+      \clip (0,0) rectangle (21,29.7);\input{lern-hoehenlinien}
+    \end{scope}
+  \end{tikzpicture}}}\fi
+% ===== Texturen (Runde 3, Luxe)
+\def\lc@tmp{hoehen}\ifx\lc@tx\lc@tmp   % Höhenlinien wie auf einer Karte, oben rechts, sehr leise
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={([xshift=-3cm,yshift=-4cm]current page.north east)}]
+      \foreach \r in {1,...,14} \draw[ls-akzent!16!ls-seite,line width=0.4pt,smooth cycle,samples=48,domain=0:345,variable=\t]
+        plot ({(\r*0.75)*cos(\t)*(1+0.10*sin(3*\t+\r*9))},{(\r*0.55)*sin(\t)*(1+0.10*cos(2*\t+\r*13))});
+    \end{scope}
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{deco}\ifx\lc@tx\lc@tmp   % Art déco: Strahlenfächer aus der unteren Ecke, Messing, sehr leise
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.south east)}]
+      \foreach \a in {92,96,...,178} \draw[ls-akzent!20!ls-seite,line width=0.4pt] (\a:2cm) -- (\a:13cm);
+      \foreach \r in {2,2.3} \draw[ls-akzent!28!ls-seite,line width=0.5pt] (90:\r) arc (90:180:\r);
+    \end{scope}
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{punkte}\ifx\lc@tx\lc@tmp   % Messing-Punktraster (5 mm), wie Notizbuch
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \foreach \x in {0.5,1,...,20.6} {\foreach \y in {0.5,1,...,29.4}
+      {\fill[ls-akzent!30!ls-seite] ([xshift=\x cm,yshift=\y cm]current page.south west) circle (0.5pt);}}
+  \end{tikzpicture}}}\fi
+% ===== Texturen (Runde 2)
+\def\lc@tmp{lampe}\ifx\lc@tx\lc@tmp   % Schreibtischlampe: Lichtkegel oben mitte fast weiß, Ränder deutlich wärmer/dunkler
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \fill[ls-seite!72!ls-raster!80!ls-grau] (current page.south west) rectangle (current page.north east);
+    \shade[inner color=white,outer color=ls-seite!72!ls-raster!80!ls-grau] ([yshift=4cm]current page.center) circle (19cm);
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{streifen}\ifx\lc@tx\lc@tmp   % Nadelstreifen wie Anzugstoff
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \foreach \x in {0.2,0.6,...,21} \draw[ls-raster!60!ls-akzent!30!ls-seite,line width=0.3pt] ([xshift=\x cm]current page.south west) -- ([xshift=\x cm]current page.north west);
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{leinen}\ifx\lc@tx\lc@tmp   % Leinen: feines Gewebe
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \draw[ls-raster!70!ls-seite,line width=0.25pt,step=1.2mm] (current page.south west) grid (current page.north east);
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{guilloche}\ifx\lc@tx\lc@tmp   % Guilloche-Rosette wie auf Banknoten, unten rechts, sehr leise
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={([xshift=-2.5cm,yshift=3cm]current page.south east)}]
+      \foreach \a in {0,6,...,354} \draw[ls-akzent!22!ls-seite,line width=0.35pt,rotate=\a] (0,0) ellipse (7cm and 2.2cm);
+    \end{scope}
+  \end{tikzpicture}}}\fi
+\def\lc@tmp{rahmen}\ifx\lc@tx\lc@tmp   % Vignette + feine Messinglinie als Rahmen
+  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \shade[inner color=ls-seite!80!ls-linie,outer color=ls-seite!70!black] (current page.center) circle (21cm);
+    \draw[ls-akzent!70!ls-seite,line width=0.5pt] ([xshift=7mm,yshift=7mm]current page.south west) rectangle ([xshift=-7mm,yshift=-7mm]current page.north east);
+    \draw[ls-akzent!40!ls-seite,line width=0.3pt] ([xshift=8.2mm,yshift=8.2mm]current page.south west) rectangle ([xshift=-8.2mm,yshift=-8.2mm]current page.north east);
+  \end{tikzpicture}}}\fi
+\endinput

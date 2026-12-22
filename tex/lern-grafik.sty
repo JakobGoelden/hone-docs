@@ -45,6 +45,11 @@
 %   \begin{Fuellen}[max][min] ... \end{Fuellen}   Grafik so groß wie möglich ohne zusätzlichen Seitenumbruch; verkleinert bis min, statt umzubrechen (3 Läufe).
 %   \begin{Nebeneinander}[n] ... \end{Nebeneinander}   n Grafiken nebeneinander (Standard 2), je mittig in gleich breiten Spalten.\n%   \Vierfeld[x={Achse rechts}, y={Achse oben}]{Titel/Kopf/{Punkte}/Ton, ...}   (genau 4 Felder: oben links, oben rechts,
 %     unten links, unten rechts). 2x2-Matrix mit Achsenpfeilen, z. B. Risikomatrix; Ton = warn|akzent|leer färbt das Feld.
+%   \Schleife[hervor=<Nr.>]{Titel/Kopf/{Punkte}, ...}{Text am Rücklauf}   Phasen in einer Reihe, Akzentpfeil unten zurück zum Anfang
+%     (Lernschleife, Vorhersage -> Arbeit -> Abgleich, Wochenrhythmus). Kopf leer lassen (nur echte Verweise).
+%   \Notizseite[titel=<Legende>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}   linierte Beispielseite
+%     eines Notiz- oder Logsystems, Legende rechts als Kasten; Legende leer = volle Breite.
+%   \Folie{x,y}{Überschrift}{TikZ-Inhalt}{Unterschrift}   Skizze einer 16:9-Folie (6.8 x 3.825 cm) in einem tikzpicture, für Folienvorlagen.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
 \RequirePackage{tikz,etoolbox,graphicx}
@@ -699,8 +704,79 @@
   \pdfsavepos\protected@write\@auxout{}{\string\lg@fuellinfo{\lg@id}{\noexpand\the\c@page}{\lg@s}{\noexpand\the\pdflastypos}}%
   \lg@einrasten{\dimexpr\lg@s\wd\lg@fbox\relax}\edef\lg@s{\fpeval{\lg@s*\lg@er}}%
   \noindent\makebox[\linewidth][c]{\lg@markbox{\lg@fbox}{\lg@s}\scalebox{\lg@s}{\usebox{\lg@fbox}}}\par\addvspace{\lggrafikabstand}}
+% ---------------------------------------------------------------- Schleife (Phasen in einer Reihe, Rücklauf unten zurück zum Anfang)
+% \Schleife[hervor=<Nr.>]{Titel/Kopf/{Punkte}, ...}{Text am Rücklauf}
+%   Für Abläufe, die sich wiederholen und dabei besser werden (Lernschleife, Plan-Do-Check, Vorhersage -> Arbeit -> Abgleich).
+%   Kasten mit Nummer und Titel, darunter Stichpunkte; Pfeile zwischen den Kästen, ein Akzentpfeil läuft unter allen
+%   Kästen zurück zum ersten. Text am Rücklauf optional (leer lassen). Breite = Satzspiegel.
+\newlength{\lg@slow}
+\newcommand{\Schleife}[3][]{%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@hv{0}\pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
+  \pgfmathsetmacro{\lg@sg}{0.75}\pgfmathsetmacro{\lg@sw}{(\lg@W-(\lg@n-1)*\lg@sg)/\lg@n}%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \global\lg@slow=0pt
+    \foreach \lg@t/\lg@q/\lg@v [count=\lg@i] in {#2}{%
+      \ifx\lg@q\lg@t\def\lg@q{}\fi\ifx\lg@v\lg@q\def\lg@v{}\fi
+      \edef\lg@nn{\lg@i}\let\lg@torig\lg@t\def\lg@t{\lg@nn\ \lg@torig}%
+      \pgfmathsetmacro{\lg@sx}{(\lg@i-1)*(\lg@sw+\lg@sg)}%
+      \ifnum\lg@i=\lg@hv\def\lg@rc{ls-akzent}\def\lg@rl{1.1pt}\else\def\lg@rc{ls-linie}\def\lg@rl{0.6pt}\fi
+      \lg@dachkasten{\lg@sx}{0}{\lg@sw}{\lg@rc}{lgs\lg@i}{\lg@rl}%
+      \pgfextracty{\lg@len}{\pgfpointanchor{lgs\lg@i u}{center}}%
+      \ifdim\lg@len<\lg@slow\global\lg@slow=\lg@len\fi
+      \ifnum\lg@i>1 \pgfmathtruncatemacro{\lg@vi}{\lg@i-1}\draw[lg pfeil] (lgs\lg@vi.east) -- (lgs\lg@i.west);\fi}%
+    \pgfmathsetmacro{\lg@sy}{\lg@slow/28.45274-0.55}%
+    \pgfmathsetmacro{\lg@sa}{\lg@sw/2}\pgfmathsetmacro{\lg@se}{(\lg@n-1)*(\lg@sw+\lg@sg)+\lg@sw/2}%
+    \draw[lg pfeil,ls-akzent,line width=1pt,rounded corners=4pt] (\lg@se,\lg@slow) -- (\lg@se,\lg@sy) -- (\lg@sa,\lg@sy) -- (\lg@sa,\lg@slow);
+    \if\relax\detokenize{#3}\relax\else
+      \node[lg pfeiltext,font=\scriptsize\bfseries,text=ls-akzent] (lg@pt) at ({(\lg@sa+\lg@se)/2},\lg@sy) {#3};\fi
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Notizseite (linierte Seite mit Kurzzeichen, daneben die Legende)
+% \Notizseite[titel=<Legendentitel>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}
+%   Zeigt ein Notiz- oder Logsystem an einem Beispiel: eine Zeile pro Eintrag, Zeichen in Akzentfarbe vorn.
+%   Legende rechts als Kasten (Titel im Kasten, Zeichen und Bedeutung darunter); leere Legende = Seite über die volle Breite.
+%   Text mit Komma in {...}.
+\pgfkeys{/lerngrafik/titel/.store in=\lg@ti}
+\newcommand{\lg@zeichen}[2]{\par{\raggedright\hangindent=1.3em\hangafter=1\makebox[1.3em][l]{\color{ls-akzent}#1}#2\par}}
+\newcommand{\Notizseite}[4][]{%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@ti{Zeichen}\pgfkeys{/lerngrafik,#1}%
+  \gdef\lg@lg{}\foreach \lg@a/\lg@b in {#4}{\expandafter\gappto\expandafter\lg@lg\expandafter{\expandafter\lg@zeichen\expandafter{\lg@a}}%
+    \expandafter\gappto\expandafter\lg@lg\expandafter{\expandafter{\lg@b}}}%
+  \ifx\lg@lg\@empty\let\lg@nw\lg@W\else\pgfmathsetmacro{\lg@nw}{\lg@W*0.6}\fi
+  \foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@n{\lg@c}}%
+  \pgfmathsetmacro{\lg@nh}{(\lg@n+1)*0.6+0.35}%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \fill[ls-fond,rounded corners=2pt] (0,0) rectangle (\lg@nw,-\lg@nh);
+    \draw[ls-linie,line width=0.6pt,rounded corners=2pt] (0,0) rectangle (\lg@nw,-\lg@nh);
+    \foreach \lg@a/\lg@b in {#2}{%
+      \node[anchor=base west,font=\small\bfseries,text=ls-akzent,inner sep=0pt] at (0.3,-0.55) {\lg@a};
+      \ifx\lg@b\lg@a\else\node[anchor=base east,font=\scriptsize,text=ls-grau,inner sep=0pt] at (\lg@nw-0.3,-0.55) {\lg@b};\fi}%
+    \foreach \lg@a/\lg@b [count=\lg@i] in {#3}{%
+      \pgfmathsetmacro{\lg@ny}{-0.55-\lg@i*0.6}%
+      \draw[ls-linie,line width=0.3pt] (0.25,\lg@ny-0.17) -- (\lg@nw-0.25,\lg@ny-0.17);
+      \node[anchor=base,font=\footnotesize,text=ls-akzent,inner sep=0pt] at (0.55,\lg@ny) {\lg@a};
+      \node[anchor=base west,font=\footnotesize,text=ls-text,inner sep=0pt,text width={(\lg@nw-1.2)*1cm},align=left] at (0.9,\lg@ny) {\lg@b};}%
+    \ifx\lg@lg\@empty\else
+      \pgfmathsetmacro{\lg@lx}{\lg@nw+0.5}\pgfmathsetmacro{\lg@lw}{\lg@W-\lg@lx}%
+      \node[draw=ls-linie,line width=0.6pt,fill=ls-fond,rounded corners=2pt,anchor=north west,minimum width=\lg@lw cm,minimum height=0.9cm,
+        text width={\lg@lw cm-0.4cm},align=center,inner sep=4pt,font=\small\bfseries,text=ls-akzent] (lg@lt) at (\lg@lx,0) {\strut\lg@ti\strut};
+      \node[lg punkte,anchor=north west,minimum width=\lg@lw cm,text width={\lg@lw cm-10pt-0.5pt},align=left,font=\footnotesize]
+        at ([yshift=-3pt]lg@lt.south west) {\lg@lg};
+    \fi
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Folie (Skizze einer 16:9-Folie, für Folien-Vorlagen)
+% \Folie{x,y}{Überschrift}{TikZ-Inhalt}{Unterschrift}   nur innerhalb eines tikzpicture (x=1cm,y=1cm); Folie 6.8 x 3.825 cm.
+%   Der TikZ-Inhalt zeichnet in Folienkoordinaten (0,0 unten links). Überschrift leer = Folie ohne Titel. Unterschrift darunter, grau.
+%   Zwei Folien nebeneinander: x = 0 und 7.4; Reihen im Abstand 5.4. Ganze Gruppe in Fuellen setzen.
+\newcommand{\Folie}[4]{\begin{scope}[shift={(#1)}]
+  \fill[ls-fond] (0,0) rectangle (6.8,3.825);
+  \draw[ls-linie,line width=0.5pt] (0,0) rectangle (6.8,3.825);
+  \node[anchor=north west,font=\scriptsize\bfseries,text=ls-text,text width=6.1cm,align=left,inner sep=0pt] at (0.35,3.5) {\hyphenpenalty=10000\exhyphenpenalty=10000 #2};
+  #3
+  \node[anchor=north west,font=\scriptsize,text=ls-grau,text width=6.8cm,align=left,inner sep=0pt] at (0,-0.22) {\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par};
+\end{scope}}
 \AtEndOfPackage{\AtBeginDocument{%
-  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld\do{%
+  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld,Schleife,Notizseite\do{%
     \expandafter\xpretocmd\csname\lg@cmd\endcsname{\lg@vor\begin{lrbox}{\lg@gbox}}{}{}%
     \expandafter\xapptocmd\csname\lg@cmd\endcsname{\end{lrbox}\lg@platziere}{}{}}}}
 \endinput

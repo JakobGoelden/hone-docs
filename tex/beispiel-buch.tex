@@ -1,0 +1,40 @@
+% Beispiel für lern-buch (lange Dokumente) und die Grafiktypen Schleife, Notizseite, Folie.
+% Bauen: pdflatex dreimal (Mini-Inhalt liest das .toc des letzten Laufs).
+\documentclass{article}
+\usepackage[druck]{lern-luxe}\usepackage{lern-schlicht}\usepackage{lern-grafik}\usepackage{lern-buch}
+\usepackage{amssymb,csquotes}
+\lbUmbruchVor{Anwendung}
+\begin{document}
+\SeiteDunkel
+\begin{block}[Kapitel, Teile, Kerne]{Inhalt}\end{block}
+\Inhalt
+
+\Kapitel{1}{Lernen}{Wissen entsteht beim Abrufen, nicht beim Lesen. Vorher raten, in Blöcken üben, danach prüfen.}{Wiederholung ist die Mutter des Studierens.}{Sprichwort}
+\begin{block}[Grundlagen und Anwendung]{Lernen}
+\Teil{Grundlagen}{Zwei Modelle.}
+\Kern{Die Lernschleife}
+\label{mod:schleife}
+\Schleife[hervor=2]{Raten//{vor dem Lesen{,} eigene Antwort}, Üben//{90 Minuten{,} ein Thema}, Prüfen//{jede Antwort{,} ein Fehler notiert}}{nächste Woche treffsicherer}
+\Kern{Das Lernheft}
+\Notizseite[titel=Zeichen]{Mo 3. März/Thema: Earley}{{$\square$}/Kapitel 4 lesen, {\checkmark}/Übungsblatt 3, {\textbf{!}}/Vorhersage: 7 von 10 Punkten, {?}/Frage an Tutor: Vervollständigung}{{$\square$}/Aufgabe, {\checkmark}/erledigt, {\textbf{!}}/Vorhersage mit Datum, {?}/offene Frage}
+\Teil{Anwendung}{Vorlagen.}
+\Kern{Folien}
+\begin{Fuellen}[1][1]\begin{tikzpicture}[x=1cm,y=1cm]
+\Folie{0,0}{Abrufen schlägt Wiederlesen deutlich.}{\fill[ls-grau] (1.8,0.55) rectangle (2.9,1.35); \fill[ls-akzent] (3.9,0.55) rectangle (5,2.55);}{\textbf{Behauptung und Beleg}: Satz als Überschrift, ein Diagramm.}
+\Folie{7.4,0}{}{\node[font=\bfseries\fontsize{34}{34}\selectfont,text=ls-akzent] at (3.4,2.0) {40\,\%};}{\textbf{Die große Zahl}: eine Zahl, eine Zeile.}
+\end{tikzpicture}\end{Fuellen}
+Verweis mit Seitenzahl: \Verweis{mod:schleife}{Lernschleife}.
+\end{block}
+
+\Blatt{1}{Lernen}{Zum Ausdrucken: eine Seite.}
+\BlattKopf{Die Schleife}
+\begin{enumerate}
+\item \textbf{Raten}: eigene Antwort, bevor du liest.
+\item \textbf{Üben}: ein Thema, 90 Minuten, Handy weg.
+\item \textbf{Prüfen}: jede Antwort; einen Fehler notieren.
+\end{enumerate}
+\SeiteHell
+\begin{block}[Helle Seite für Nachschlageteile]{Quellen}
+Helle Seiten mit \texttt{\textbackslash SeiteHell}, zurück mit \texttt{\textbackslash SeiteDunkel}.
+\end{block}
+\end{document}

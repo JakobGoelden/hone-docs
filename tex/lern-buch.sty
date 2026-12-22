@@ -1,0 +1,98 @@
+% lern-buch.sty -- Bausteine für lange Dokumente (Bücher, Playbooks, Handbücher) auf lern-schlicht (Stand 22.12.2026).
+% Nach lern-schlicht (und lern-grafik) laden. Nutzt nur die ls-*/lx-* Farben des Stils.
+%
+%   \SeiteDunkel / \SeiteHell     neue Seite im Stil des Dokuments (z. B. Luxe dunkel) bzw. als ruhige helle Seite
+%     (Nachschlageteile, Quellen, Druckblätter). Farben der hellen Seite: \lbHellFarben{seite}{text}{grau}{akzent}{warn}{linie}{fond}{raster}{rand}.
+%   \Kapitel[Etikett]{Nr}{Titel}{These}{Zitat}{Wer}   ganzseitige Kapitelseite: große Nummer, Titel, These, Zitat (optional,
+%     leer lassen) und unten ein eigenes, klickbares Inhaltsverzeichnis des Kapitels (2 Spalten, aus dem letzten Lauf).
+%     Etikett Standard \lbKapitelName (KAPITEL); z. B. [TEIL] für einen Teil ohne eigene Kapitelnummer.
+%     \lbMiniName{Etikett} = Überschrift des Mini-Inhalts (Standard: INHALT); \lbUmbruchVor{Teilname} = Spaltenumbruch
+%     vor diesem Teil im Mini-Inhalt (z. B. {Anwendung}: Grundlagen links, Anwendung rechts).
+%   \Teil{Name}{Untertitel}   Abschnitt im Kapitel (Linie, Akzent), steht im Inhalt.
+%   \Kern[Rand]{Name}         benanntes Modell / Unterabschnitt, steht im Inhalt; \label{...} direkt danach für \Verweis.
+%   \Verweis{label}{Name}     klickbarer Name mit kleiner Seitenzahl, z. B. \Verweis{mod:loop}{Core Loop} -> Core Loop 12.
+%   \Nr{x}                    nächster block-Titel bekommt die Marke x in der Randspalte (z. B. Kapitelnummer).
+%   \Inhalt                   zweispaltiges Gesamtinhaltsverzeichnis (Kapitel, Teile, Kerne).
+%   \Blatt[Etikett]{Nr}{Titel}{Untertitel}   Druckblatt auf heller Seite (eine Seite pro Blatt, kleine Schrift);
+%     Etikett Standard \lbBlattName (BLATT). \BlattKopf{Text} = kleine Überschrift im Blatt, darunter Stichpunkte.
+%   Regeln: jedes Blatt passt auf eine Seite (prüfen: nächste Seite beginnt mit dem nächsten Blatt);
+%     im Blatt nur Stichpunkte (itemize/enumerate), keine Absätze.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-buch}[2026/12/22 Bausteine für lange Dokumente]
+\RequirePackage{multicol,needspace,etoolbox,tikz}
+\@ifpackageloaded{hyperref}{}{\RequirePackage[hidelinks]{hyperref}}
+\providecommand{\lx@serif}{}
+\newcommand{\lbSerif}{\lx@serif}
+\newcommand{\lbKapitelName}{KAPITEL}
+\newcommand{\lbMiniName}[1]{INHALT}
+\newcommand{\lbBlattName}{BLATT}
+\newcommand{\lbUmbruchVor}[1]{\gdef\lb@umbruch{#1}}\def\lb@umbruch{}
+% ---------------------------------------------------------------- helle und dunkle Seiten
+\def\lb@farbliste{ls-seite,ls-text,ls-grau,ls-akzent,ls-warn,ls-linie,ls-fond,ls-raster,ls-rand,lx-seite,lx-himmel,lx-block,lx-fond,lx-text,lx-grau,lx-gold,lx-aufgold,lx-rot,lx-linie}
+\newcommand{\lb@merke}[1]{\@ifundefined{\string\color@#1}{}{\colorlet{lb@d#1}{#1}}}
+\newcommand{\lb@hole}[1]{\@ifundefined{\string\color@lb@d#1}{}{\colorlet{#1}{lb@d#1}}}
+\AtBeginDocument{\@for\lb@c:=\lb@farbliste\do{\expandafter\lb@merke\expandafter{\lb@c}}}
+\newcommand{\lbHellFarben}[9]{\def\lb@hell{\ls@farben{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{#9}%
+  \definecolor{lx-seite}{HTML}{#1}\definecolor{lx-himmel}{HTML}{#7}\definecolor{lx-block}{HTML}{#1}\definecolor{lx-fond}{HTML}{#7}%
+  \definecolor{lx-text}{HTML}{#2}\definecolor{lx-grau}{HTML}{#3}\definecolor{lx-gold}{HTML}{#4}\definecolor{lx-aufgold}{HTML}{#1}%
+  \definecolor{lx-rot}{HTML}{#5}\colorlet{lx-linie}{lx-gold!32!lx-block}}}
+\lbHellFarben{FFFFFF}{1E1E1E}{6E6E6E}{8A6A35}{A4473A}{DDDDDD}{F5F5F3}{EEEEEE}{DDDDDD}
+\newcommand{\SeiteDunkel}{\clearpage\@for\lb@c:=\lb@farbliste\do{\expandafter\lb@hole\expandafter{\lb@c}}\pagecolor{ls-seite}\color{ls-text}}
+\newcommand{\SeiteHell}{\clearpage\lb@hell\pagecolor{ls-seite}\color{ls-text}}
+% ---------------------------------------------------------------- Nummer am block-Titel
+\let\lb@titel\ls@titel\def\lb@nr{}
+\newcommand{\Nr}[1]{\gdef\lb@nr{#1}}
+\renewcommand{\ls@titel}[2]{\setcounter{lsschritt}{0}%
+  \noindent\if\relax\detokenize\expandafter{\lb@nr}\relax\else\llap{\raisebox{-3pt}{\tikz\node[fill=ls-akzent,text=ls-seite,minimum height=19pt,minimum width=23pt,inner xsep=2pt,font=\large\bfseries]{\lb@nr};}\hspace{\ls@luft}}\fi
+  {\LARGE\bfseries\color{ls-text}#2}\par\nobreak
+  \if\relax\detokenize{#1}\relax\else{\parskip=0pt\noindent\color{ls-grau}\small\itshape #1\par}\nobreak\fi
+  \vspace{6pt}\nobreak\gdef\lb@nr{}}
+% ---------------------------------------------------------------- Inhaltsverzeichnis (kap, teil, kern)
+\def\toclevel@kap{0}\def\toclevel@teil{1}\def\toclevel@kern{2}
+\newlength{\lb@tocnr}\setlength{\lb@tocnr}{0.9cm}\newlength{\lb@tocin}\setlength{\lb@tocin}{1.3cm}
+\newcommand{\lb@toc}[3]{\par{\leftskip=#1\rightskip=2.2em plus 1fil\parfillskip=-\rightskip\parindent=0pt
+  #2\nobreak{\color{ls-grau}\leaders\hbox to 0.6em{\hss.\hss}\hfill}\nobreak\makebox[2.2em][r]{#3}\par}\ignorespaces}
+\newcommand{\l@kap}[2]{\par\addvspace{9pt}\needspace{3\baselineskip}{\leftskip=\lb@tocnr\rightskip=2.2em plus 1fil\parfillskip=-\rightskip\parindent=0pt
+  \noindent\hspace*{-\lb@tocnr}{\large\bfseries #1}\nobreak\hfill\makebox[2.2em][r]{\bfseries #2}\par}\nobreak}
+\newcommand{\l@teil}[2]{\addvspace{2pt}\lb@toc{\lb@tocnr}{\bfseries\color{ls-akzent}#1}{#2}}
+\newcommand{\l@kern}[2]{\lb@toc{\lb@tocin}{\small #1}{\small #2}}
+\newcommand{\Inhalt}{{\parskip=0pt\begin{multicols}{2}\raggedright\@starttoc{toc}\end{multicols}}}
+\DeclareRobustCommand{\lbKnr}[1]{\makebox[\lb@tocnr][l]{\color{ls-akzent}#1}}
+% ---------------------------------------------------------------- Mini-Inhalt je Kapitel (liest das .toc des letzten Laufs)
+\def\lb@cur{}
+\def\lb@kapnum\lbKnr#1#2\@nil{\gdef\lb@cur{#1}}
+\newcommand{\lb@readtoc}{\begingroup\makeatletter\def\babel@toc##1##2{}%
+  \def\contentsline##1##2##3##4{\def\lb@t{##1}\def\lb@k{kap}%
+    \ifx\lb@t\lb@k\lb@kapnum##2\@nil\expandafter\gdef\csname lb@mini@\lb@cur\endcsname{}%
+    \else\ifcsname lb@mini@\lb@cur\endcsname\expandafter\g@addto@macro\csname lb@mini@\lb@cur\endcsname{\lb@ml{##1}{##2}{##3}{##4}}\fi\fi}%
+  \InputIfFileExists{\jobname.toc}{}{}\endgroup}\AtBeginDocument{\lb@readtoc}
+\newif\iflb@first
+\newcommand{\lb@ml}[4]{\def\lb@t{#1}\def\lb@k{teil}%
+  \ifx\lb@t\lb@k\par\def\lb@t{#2}\ifx\lb@t\lb@umbruch\columnbreak\else\iflb@first\else\addvspace{7pt}\fi\fi\global\lb@firstfalse
+    \needspace{2\baselineskip}\lb@toc{0pt}{\hyperlink{#4}{\bfseries\color{ls-akzent}#2}}{\hyperlink{#4}{#3}}%
+  \else\lb@toc{0.9em}{\hyperlink{#4}{#2}}{\hyperlink{#4}{#3}}\fi}
+\newcommand{\lb@minitoc}[1]{\ifcsname lb@mini@#1\endcsname
+  {\parskip=0pt\small\begin{multicols}{2}\raggedright\global\lb@firsttrue\csname lb@mini@#1\endcsname\end{multicols}}\fi}
+% ---------------------------------------------------------------- Kapitelseite
+\newcommand{\Kapitel}[6][\lbKapitelName]{\SeiteDunkel\thispagestyle{empty}\phantomsection\addcontentsline{toc}{kap}{\texorpdfstring{\lbKnr{#2}}{#2 }#3}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,inner sep=0,text=ls-akzent,opacity=0.16,font=\fontsize{230}{230}\selectfont\bfseries] at ([xshift=-3cm,yshift=-1.6cm]current page.north east) {#2};
+  \end{tikzpicture}\par
+  \vspace*{0.2\textheight}\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{#1 #2}}\par\vspace{6pt}
+  \noindent{\fontsize{40}{46}\selectfont\bfseries #3}\par\vspace{14pt}
+  \noindent\begin{minipage}{0.86\linewidth}\raggedright{\Large #4}\end{minipage}\par\vspace{24pt}
+  \if\relax\detokenize{#5}\relax\else\noindent\begin{minipage}{0.75\linewidth}\raggedright{\large\itshape\color{ls-text!85!ls-seite}\enquote{#5}}\par\vspace{5pt}{\small\color{ls-grau}#6}\end{minipage}\fi
+  \vfill\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{\lbMiniName{#1}}}\par\vspace{5pt}
+  \lb@minitoc{#2}\par\vspace*{0.6cm}
+  \clearpage\Nr{#2}}
+\newcommand{\Teil}[2]{\par\addvspace{16pt}\needspace{16\baselineskip}\phantomsection\addcontentsline{toc}{teil}{#1}%
+  \noindent{\color{ls-akzent}\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{3pt}\noindent{\Large\bfseries\color{ls-akzent}#1}\par\nobreak
+  \if\relax\detokenize{#2}\relax\else{\noindent\color{ls-grau}\small\itshape #2\par}\nobreak\fi\vspace{4pt}\nobreak}
+\newcommand{\Kern}[2][]{\par\addvspace{11pt}\needspace{6\baselineskip}\phantomsection\addcontentsline{toc}{kern}{#2}%
+  \if\relax\detokenize{#1}\relax\else\ls@marke{{\large\bfseries\color{ls-akzent}#1}}\fi\noindent{\large\bfseries #2}\par\nobreak\vspace{2pt}}
+\newcommand{\Verweis}[2]{\mbox{\hyperref[#1]{{\color{ls-akzent}#2}}\,{\color{ls-grau}\scriptsize\pageref*{#1}}}}
+% ---------------------------------------------------------------- Druckblätter
+\newcommand{\BlattKopf}[1]{\par\addvspace{7pt}\needspace{3\baselineskip}\noindent{\color{ls-akzent}\bfseries #1}\par\nobreak\vspace{2pt}}
+\newcommand{\Blatt}[4][\lbBlattName]{\SeiteHell\phantomsection\addcontentsline{toc}{teil}{#3}\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{#1 · #2}}\par\vspace{3pt}
+  \noindent{\LARGE\bfseries #3}\par\vspace{2pt}\noindent{\color{ls-grau}\small\itshape #4}\par\vspace{4pt}\small}
+\endinput

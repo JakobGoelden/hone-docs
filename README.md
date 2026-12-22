@@ -5,7 +5,9 @@ Ruhige LaTeX-Vorlagen für Dokumente aller Art (Lernzettel, Handouts, Berichte, 
 
 - **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
 - **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
-- **Zehn Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster), Farbrad, Vierfeld (2x2-Matrix). Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
+- **Dreizehn Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster), Farbrad, Vierfeld (2x2-Matrix), Schleife (Ablauf mit Rücklauf), Notizseite (Notizsystem mit Legende), Folie (Folienskizze).
+- **Lange Dokumente** (`lern-buch`): Kapitelseiten mit klickbarem Mini-Inhalt, helle und dunkle Seiten, Verweise mit Seitenzahl, Druckblätter. Beispiel: `beispiele/beispiel-buch.pdf`.
+- **Charakter** (`lern-charakter`): optionale Texturen (z. B. Höhenlinien) und Textblöcke für alle Listen. Lernpsychologisch begründet (Dual Coding, wenige Elemente pro Grafik), Stichpunkte optional, Abstände wachsen mit dem Text.
 
 Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Grafiktypen).
 
