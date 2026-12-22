@@ -62,7 +62,10 @@ for n, pg in enumerate(re.split(r"<page ", xml)[1:], 1):
 q = lambda x: round(x * 10) / 10
 # text column left edge: the most common line start
 starts = collections.Counter(q(r[1][0][0]) for r in rows)
-text_left = float(opt("--text-left", starts.most_common(1)[0][0]))
+# lern-schlicht writes the real text column into the log (LSTEXT left right, in sp); it wins over guessing
+lstext = re.search(r"LSTEXT (\d+) (\d+)", open(logf, errors="replace").read()) if os.path.exists(logf) else None
+sp2bp = lambda v: int(v) / 65536 * 72 / 72.27
+text_left = float(opt("--text-left", q(sp2bp(lstext.group(1))) if lstext else starts.most_common(1)[0][0]))
 
 
 def axes_of(values, min_lines=10, min_pages=3):
@@ -121,7 +124,7 @@ maxes = axes_of(margin_ends, 5, 2)
 mcentres = axes_of([(p, c) for p, c in margin_centres], 5, 2)
 ends = collections.Counter(round(w[-1][1]) for _, w, _ in rows)
 common_ends = [x for x, c in ends.items() if c >= min(20, max(3, len(rows) // 20))]
-right_edge = float(opt("--right", max(common_ends) if common_ends else max(ends)))
+right_edge = float(opt("--right", q(sp2bp(lstext.group(2))) if lstext else (max(common_ends) if common_ends else max(ends))))
 
 bad = 0
 
