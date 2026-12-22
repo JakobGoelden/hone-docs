@@ -95,8 +95,14 @@ def start_of(text, p=None, y=None):
     return text[0][0]
 
 
+def in_graphic(p, ws, y):
+    return any(b[0] <= ws[0][0] and ws[-1][1] <= b[2] and b[1] <= y <= b[3] for b in boxes.get(p, []))
+
+
 text_starts, margin_ends, margin_centres = [], [], []
 for p, ws, y in rows:
+    if in_graphic(p, ws, y):
+        continue  # text inside graphics defines no axes
     marg = [w for w in ws if w[1] < text_left - 1.5]
     text = [w for w in ws if w[1] >= text_left - 1.5]
     if marg:
@@ -125,10 +131,6 @@ def report(msg):
     bad += 1
     if not quiet:
         print(msg)
-
-
-def in_graphic(p, ws, y):
-    return any(b[0] <= ws[0][0] and ws[-1][1] <= b[2] and b[1] <= y <= b[3] for b in boxes.get(p, []))
 
 
 free = {p for p in {r[0] for r in rows} if not any(abs(r[1][0][0] - text_left) < 0.3 for r in rows if r[0] == p)}
