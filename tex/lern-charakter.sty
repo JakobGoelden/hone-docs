@@ -10,10 +10,33 @@
 \newif\iflc@inbox
 % Stichpunktregel erzwungen: jede Liste außerhalb eines Textblocks steht automatisch in einem (nie lose Stichpunkte).
 \AtBeginDocument{\let\lc@itz\itemize\let\lc@enditz\enditemize\let\lc@enu\enumerate\let\lc@endenu\endenumerate
-  \renewenvironment{itemize}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\begin{tcolorbox}[ls/neutral]\fi\lc@itz}%
-    {\lc@enditz\if1\lc@wrap\end{tcolorbox}\fi}%
-  \renewenvironment{enumerate}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\begin{tcolorbox}[ls/neutral]\fi\lc@enu}%
-    {\lc@endenu\if1\lc@wrap\end{tcolorbox}\fi}}
+  \renewenvironment{itemize}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\lc@ganz\begin{tcolorbox}[ls/neutral]\fi\lc@itz}%
+    {\lc@enditz\if1\lc@wrap\end{tcolorbox}\lc@ganzende\fi}%
+  \renewenvironment{enumerate}{\iflc@inbox\def\lc@wrap{0}\else\def\lc@wrap{1}\lc@ganz\begin{tcolorbox}[ls/neutral]\fi\lc@enu}%
+    {\lc@endenu\if1\lc@wrap\end{tcolorbox}\lc@ganzende\fi}%
+  \@for\lc@e:=karte,merke,falle,definition,beispiel,extra\do{%
+    \expandafter\BeforeBeginEnvironment\expandafter{\lc@e}{\iflc@inbox\else\lc@ganz\fi}%
+    \expandafter\AfterEndEnvironment\expandafter{\lc@e}{\iflc@inbox\else\lc@ganzende\fi}}}
+% --- Kästen brechen nicht mitten durch: Jeder Kasten merkt sich seine Höhe aus dem letzten Lauf (.aux) und rutscht
+%     als Ganzes auf die nächste Seite, wenn er dort passt. Nur Kästen über 85 % der Seitenhöhe dürfen umbrechen;
+%     in mehrspaltigem Satz (multicols) bleibt es beim normalen Spaltenumbruch.
+\RequirePackage{needspace}
+\newcounter{lcganz}
+\newcommand{\lc@ganz}{\par\stepcounter{lcganz}\edef\lc@gid{\the\c@lcganz}%
+  \ifcsname lc@gh@\lc@gid\endcsname
+    \dimen@=\csname lc@gh@\lc@gid\endcsname sp\relax
+    \ifnum\col@number>\@ne\else\ifdim\dimen@<0.85\textheight\Needspace*{\dimen@}\fi\fi
+  \fi
+  \pdfsavepos\lc@gwrite{lc@gstart}}
+\newcommand{\lc@ganzende}{\par\pdfsavepos\lc@gwrite{lc@gend}}
+\newcommand{\lc@gwrite}[1]{\edef\lc@gw{\write\@auxout{\expandafter\string\csname#1\endcsname{\lc@gid}{\noexpand\the\c@page}{\noexpand\the\pdflastypos}}}\lc@gw}
+\newcommand{\lc@gstart}[3]{\expandafter\gdef\csname lc@gs@#1\endcsname{{#2}{#3}}}
+\newcommand{\lc@gend}[3]{\ifcsname lc@gs@#1\endcsname\expandafter\expandafter\expandafter\lc@grech\csname lc@gs@#1\endcsname{#1}{#2}{#3}\fi}
+\newcommand{\lc@grech}[5]{% start page, start y, id, end page, end y (sp, von unten)
+  \begingroup\dimen@=\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax
+  \ifnum#1=#4\relax\count@=\numexpr#2-#5\relax
+  \else\count@=\numexpr#2-(\dimen@-\textheight)+\dimen@-#5\relax\fi
+  \expandafter\xdef\csname lc@gh@#3\endcsname{\the\count@}\endgroup}
 % --- EIN Textblock für alles (Regel wie lg punkte in lern-grafik): gestrichelter Rahmen über die volle Breite,
 %     leise Fläche in Blockfarbe, gleiche Innenabstände, gleicher Abstand nach außen (12 pt). Karte, Merke, Achtung
 %     im Kasten nutzen nur diesen Stil; Farbe = Bedeutung (Fond neutral, Akzent wichtig, Warn Fehler).

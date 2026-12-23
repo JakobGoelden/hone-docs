@@ -90,7 +90,7 @@
   \if\relax\detokenize{#2}\relax\else{\noindent\color{ls-grau}\small\itshape #2\par}\nobreak\fi\vspace{4pt}\nobreak}
 \newcommand{\Kern}[2][]{\par\addvspace{11pt}\needspace{6\baselineskip}\phantomsection\addcontentsline{toc}{kern}{#2}%
   \if\relax\detokenize{#1}\relax\else\ls@marke{{\large\bfseries\color{ls-akzent}#1}}\fi\noindent{\large\bfseries #2}\par\nobreak\vspace{2pt}}
-\newcommand{\Verweis}[2]{\mbox{\hyperref[#1]{{\color{ls-akzent}#2}}\,{\color{ls-grau}\scriptsize\pageref*{#1}}}}
+\newcommand{\Verweis}[2]{\hyperref[#1]{{\color{ls-akzent}#2}}\nobreak\,{\color{ls-grau}\scriptsize\pageref*{#1}}}
 % ---------------------------------------------------------------- Druckblätter
 \newcommand{\BlattKopf}[1]{\par\addvspace{7pt}\needspace{3\baselineskip}\noindent{\color{ls-akzent}\bfseries #1}\par\nobreak\vspace{2pt}}
 \newcommand{\Blatt}[4][\lbBlattName]{\SeiteHell\phantomsection\addcontentsline{toc}{teil}{#3}\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{#1 · #2}}\par\vspace{3pt}

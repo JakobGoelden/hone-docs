@@ -49,6 +49,8 @@
 %     (Lernschleife, Vorhersage -> Arbeit -> Abgleich, Wochenrhythmus). Kopf leer lassen (nur echte Verweise).
 %   \Notizseite[titel=<Legende>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}   linierte Beispielseite
 %     eines Notiz- oder Logsystems, Legende rechts als Kasten; Legende leer = volle Breite.
+%   \Rahmenwerk[hervor=<Nr.>, hoehe=<cm>]{Schritt/Ergebnis/{Punkte}, ...}{Rücklauf}{Grenze}   ein ganzes Framework: Schritte, ihr Ergebnis, Rücklauf, Grenze als Rahmen
+%   \Graph[hoehe, xachse, yachse, xmax, ymax, zone=a:b, ticks={x/Text}]{Stil/von:bis/Formel, ...}{x/y/Text/Anker, ...}   Verlauf aus Formeln (akzent, sprung, grau, linie)
 %   \Drehscheibe{Mitte}{Quelle/Objekt, ...}{Ziel/Objekt, ...}   wer einem Teil was liefert und wem er was übergibt (Objekte auf den Pfeilen)
 %   \Folie{x,y}{Überschrift}{TikZ-Inhalt}{Unterschrift}   Skizze einer 16:9-Folie (6.8 x 3.825 cm) in einem tikzpicture, für Folienvorlagen.
 \NeedsTeXFormat{LaTeX2e}
@@ -70,7 +72,7 @@
   x/.store in=\lg@xa, y/.store in=\lg@ya,
   knoten/.store in=\lg@r, ring/.store in=\lg@R, nabe/.store in=\lg@h,
   proreihe/.store in=\lg@pr, luecke/.store in=\lg@gap, breiten/.store in=\lg@br, spalten/.store in=\lg@G, hervor/.store in=\lg@hv,
-  form/.store in=\lg@form, spitze/.store in=\lg@spitze, breite/.store in=\lg@W, notiz/.store in=\lg@N}
+  form/.store in=\lg@form, hoehe/.store in=\lg@rh, xachse/.store in=\lg@gxl, yachse/.store in=\lg@gyl, xmax/.store in=\lg@gxm, ymax/.store in=\lg@gym, zone/.store in=\lg@gz, ticks/.store in=\lg@gt, spitze/.store in=\lg@spitze, breite/.store in=\lg@W, notiz/.store in=\lg@N}
 
 % ---------------------------------------------------------------- Kreislauf
 \newcommand{\Kreislauf}[3][]{%
@@ -627,7 +629,7 @@
         text width={\lg@cw cm-14pt},inner sep=7pt,align=left,font=\footnotesize,text=ls-text]
         at ({\lg@c*(\lg@cw+0.2)},\lg@yy) {\lg@vfinhalt\par};}
     \pgfmathsetmacro{\lg@tw}{2*\lg@cw+0.2}%
-    \pgfmathsetmacro{\lg@yb}{-(\lg@hA+\lg@hB)/28.45274-0.45}%
+    \pgfmathsetmacro{\lg@yb}{-(\lg@hA+\lg@hB)/28.45274-0.55}%
     \draw[ls-grau,line width=1pt,-{Stealth[length=7pt]}] (-0.35,\lg@yb) -- (-0.35,0.25)
       node[pos=0.5,rotate=90,above,font=\footnotesize\bfseries,text=ls-grau] {\lg@ya};
     \draw[ls-grau,line width=1pt,-{Stealth[length=7pt]}] (-0.35,\lg@yb) -- ({\lg@tw+0.25},\lg@yb)
@@ -760,6 +762,81 @@
       \draw[lg pfeil] ({\lg@cx+\lg@cw},\lg@y) -- (\lg@rx,\lg@y)
         node[midway,above,font=\scriptsize\itshape,text=ls-akzent,inner sep=2pt,text width={(\lg@rx-\lg@cx-\lg@cw-0.2)*1cm},align=center] {\lg@b};}%
   \end{tikzpicture}}
+% ---------------------------------------------------------------- Rahmenwerk (ein Framework: Schritte mit ihrem Werkzeug, Rücklauf, Grenze als Rahmen)
+% \Rahmenwerk[hervor=<Nr.>, hoehe=<cm>]{Schritt/Werkzeug/{Punkt, Punkt}, ...}{Text am Rücklauf}{Grenze}
+%   Für ein ganzes Framework auf einen Blick: jeder Schritt nennt das Werkzeug, das in ihm läuft (darf ein Link sein),
+%   darunter Stichpunkte; ein Akzentpfeil läuft unter allen Schritten zurück; der gestrichelte Rahmen ist die Grenze,
+%   innerhalb derer das Ganze läuft (oben im Rahmen benannt). Kästen gleich hoch (hoehe, Standard 2.4 cm). Breite = Satzspiegel.
+\newlength{\lg@rlow}\newlength{\lg@rmax}\newsavebox{\lg@rbox}
+\newcommand{\lg@rinh}[1]{\hyphenpenalty=3000\exhyphenpenalty=10000\emergencystretch=1em\raggedright
+  {\centering{\small\bfseries\color{ls-akzent}#1\ \lg@t}\par}\vspace{1pt}{\centering\scriptsize\itshape\color{ls-akzent}\lg@q\par}\vspace{3pt}\lg@pp}
+\newcommand{\lg@rpunkt}[1]{\par{\hangindent=0.9em\hangafter=1\noindent\makebox[0.9em][l]{\color{ls-akzent}\textbullet}#1\par}}
+\newcommand{\Rahmenwerk}[4][]{%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@hv{0}\def\lg@rh{2.4}\pgfkeys{/lerngrafik,#1}%
+  \foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@n{\lg@c}}%
+  \pgfmathsetmacro{\lg@sg}{0.5}\pgfmathsetmacro{\lg@pad}{0.3}%
+  \pgfmathsetmacro{\lg@sw}{(\lg@W-2*\lg@pad-(\lg@n-1)*\lg@sg)/\lg@n}%
+  \global\lg@rmax=\lg@rh cm\relax\global\advance\lg@rmax-10pt\relax
+  \foreach \lg@t/\lg@q/\lg@v [count=\lg@i] in {#2}{%
+    \gdef\lg@pp{}\foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pp\expandafter{\expandafter\lg@rpunkt\expandafter{\lg@p}}}%
+    \setbox\lg@rbox=\vbox{\hsize=\dimexpr\lg@sw cm-10pt\relax\footnotesize\lg@rinh{\lg@i}}%
+    \ifdim\dimexpr\ht\lg@rbox+\dp\lg@rbox\relax>\lg@rmax\global\lg@rmax=\dimexpr\ht\lg@rbox+\dp\lg@rbox\relax\fi}%
+  \edef\lg@rhh{\the\dimexpr\lg@rmax+10pt\relax}%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[anchor=north west,inner sep=0pt,text width={(\lg@W-2*\lg@pad)*1cm},align=left,font=\footnotesize,text=ls-text] (lgrk)
+      at (\lg@pad,-0.3) {{\bfseries\color{ls-akzent}Limit:}\enspace #4};
+    \pgfextracty{\lg@len}{\pgfpointanchor{lgrk}{south}}%
+    \pgfmathsetmacro{\lg@ty}{\lg@len/28.45274-0.3}%
+    \global\lg@rlow=0pt
+    \foreach \lg@t/\lg@q/\lg@v [count=\lg@i] in {#2}{%
+      \gdef\lg@pp{}\foreach \lg@p in \lg@v {\expandafter\gappto\expandafter\lg@pp\expandafter{\expandafter\lg@rpunkt\expandafter{\lg@p}}}%
+      \pgfmathsetmacro{\lg@sx}{\lg@pad+(\lg@i-1)*(\lg@sw+\lg@sg)}%
+      \ifnum\lg@i=\lg@hv\def\lg@rc{ls-akzent}\def\lg@rl{1.1pt}\else\def\lg@rc{ls-linie}\def\lg@rl{0.6pt}\fi
+      \node[anchor=north west,draw=\lg@rc,line width=\lg@rl,fill=ls-fond,rounded corners=2pt,inner sep=5pt,
+        align=left,font=\footnotesize,text=ls-text] (lgr\lg@i)
+        at (\lg@sx,\lg@ty) {\parbox[t][\dimexpr\lg@rhh-10pt\relax][t]{\dimexpr\lg@sw cm-10pt\relax}{\footnotesize\lg@rinh{\lg@i}}};
+      \pgfextracty{\lg@len}{\pgfpointanchor{lgr\lg@i}{south}}%
+      \ifdim\lg@len<\lg@rlow\global\lg@rlow=\lg@len\fi
+      \ifnum\lg@i>1 \draw[lg pfeil] ({\lg@sx-\lg@sg},{\lg@ty-0.42}) -- (\lg@sx,{\lg@ty-0.42});\fi}%
+    \pgfmathsetmacro{\lg@ry}{\lg@rlow/28.45274-0.45}%
+    \pgfmathsetmacro{\lg@ra}{\lg@pad+\lg@sw/2}\pgfmathsetmacro{\lg@re}{\lg@pad+(\lg@n-1)*(\lg@sw+\lg@sg)+\lg@sw/2}%
+    \draw[lg pfeil,ls-akzent,line width=1pt,rounded corners=4pt] (\lg@re,\lg@rlow) -- (\lg@re,\lg@ry) -- (\lg@ra,\lg@ry) -- (\lg@ra,\lg@rlow);
+    \if\relax\detokenize{#3}\relax\else
+      \node[lg pfeiltext,font=\scriptsize\bfseries,text=ls-akzent,fill=ls-seite] at ({(\lg@ra+\lg@re)/2},\lg@ry) {#3};\fi
+    \draw[ls-akzent!70!ls-seite,line width=0.8pt,dash pattern=on 3pt off 2pt,rounded corners=4pt] (0,0) rectangle (\lg@W,{\lg@ry-0.4});
+  \end{tikzpicture}}
+% ---------------------------------------------------------------- Graph (Verlauf über einer Achse: Kurven aus Formeln, Sprünge, Zone)
+% \Graph[hoehe=<cm>, xachse=<Text>, yachse=<Text>, xmax=<n>, ymax=<n>, zone=<von:bis>, ticks={x/Text, ...}]
+%       {Stil/von:bis/Formel in \x, ...}{x/y/Text/Anker, ...}
+%   Stile: akzent (Hauptlinie), sprung (akzent; setzt die vorige Kurve fort: senkrechter Strich vom Ende der vorigen
+%   Kurve auf den Anfang dieser, nie bis zur Achse), grau (gestrichelt: Vergleich, ohne Maßnahme), linie (dünn).
+%   Formeln in Dateneinheiten (z. B. {3.2*exp(-\x/1.1)}), Beschriftungen ebenfalls; Anker wie TikZ (south, west, ...).
+%   zone schattiert einen Bereich der x-Achse (z. B. ab einer Grenze). Breite = Satzspiegel.
+\def\lg@gzone#1:#2\relax{\fill[ls-akzent!12!ls-seite] (#1,0) rectangle (#2,{\lg@gym*0.97});}
+\def\lg@gdom#1:#2\relax{\def\lg@ga{#1}\def\lg@gb{#2}}
+\newcommand{\Graph}[3][]{%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}\def\lg@rh{3.6}\def\lg@gxl{}\def\lg@gyl{}\def\lg@gxm{10}\def\lg@gym{1}%
+  \def\lg@gz{}\def\lg@gt{}\pgfkeys{/lerngrafik,#1}%
+  \pgfmathsetmacro{\lg@sx}{(\lg@W-1.6)/\lg@gxm}\pgfmathsetmacro{\lg@sy}{(\lg@rh-0.45)/\lg@gym}%
+  \begin{tikzpicture}[x=1cm,y=1cm]\begin{scope}[xscale=\lg@sx,yscale=\lg@sy]
+    \ifx\lg@gz\@empty\else\expandafter\lg@gzone\lg@gz\relax\fi
+    \draw[ls-linie,line width=0.6pt] (0,0) -- (\lg@gxm,0) node[right,font=\footnotesize,text=ls-grau] {\lg@gxl};
+    \draw[ls-linie,line width=0.6pt] (0,0) -- (0,\lg@gym) node[above right,inner sep=1pt,font=\footnotesize,text=ls-grau] {\lg@gyl};
+    \ifx\lg@gt\@empty\else\foreach \lg@a/\lg@b in \lg@gt {\node[font=\scriptsize,text=ls-grau,below] at (\lg@a,0) {\lg@b};}\fi
+    \global\let\lg@pf\relax
+    \foreach \lg@s/\lg@d/\lg@f in {#2}{%
+      \expandafter\lg@gdom\lg@d\relax
+      \def\lg@tmp{grau}\ifx\lg@s\lg@tmp\def\lg@st{ls-grau,dashed,line width=0.8pt}\else
+      \def\lg@tmp{linie}\ifx\lg@s\lg@tmp\def\lg@st{ls-linie,line width=0.6pt}\else
+      \def\lg@st{ls-akzent,line width=1.1pt}\fi\fi
+      \def\lg@tmp{sprung}\ifx\lg@s\lg@tmp\ifx\lg@pf\relax\else
+        \def\x{\lg@ga}\pgfmathparse{\lg@pf}\let\lg@y\pgfmathresult\pgfmathparse{\lg@f}\let\lg@z\pgfmathresult
+        \draw[ls-akzent,line width=0.8pt] (\lg@ga,\lg@y) -- (\lg@ga,\lg@z);\fi\fi
+      \expandafter\lg@gplot\expandafter{\lg@st}%
+      \global\let\lg@pf\lg@f}%
+    \foreach \lg@a/\lg@b/\lg@t/\lg@n in {#3}{\node[font=\scriptsize,text=ls-grau,anchor=\lg@n,inner sep=2pt] at (\lg@a,\lg@b) {\lg@t};}
+  \end{scope}\end{tikzpicture}}
+\newcommand{\lg@gplot}[1]{\draw[#1] plot[domain=\lg@ga:\lg@gb,samples=60,smooth] (\x,{\lg@f});}
 % ---------------------------------------------------------------- Notizseite (linierte Seite mit Kurzzeichen, daneben die Legende)
 % \Notizseite[titel=<Legendentitel>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}
 %   Zeigt ein Notiz- oder Logsystem an einem Beispiel: eine Zeile pro Eintrag, Zeichen in Akzentfarbe vorn.
@@ -805,7 +882,7 @@
   \node[anchor=north west,font=\scriptsize,text=ls-grau,text width=6.8cm,align=left,inner sep=0pt] at (0,-0.22) {\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par};
 \end{scope}}
 \AtEndOfPackage{\AtBeginDocument{%
-  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld,Schleife,Notizseite,Drehscheibe\do{%
+  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld,Schleife,Notizseite,Drehscheibe,Rahmenwerk,Graph\do{%
     \expandafter\xpretocmd\csname\lg@cmd\endcsname{\lg@vor\begin{lrbox}{\lg@gbox}}{}{}%
     \expandafter\xapptocmd\csname\lg@cmd\endcsname{\end{lrbox}\lg@platziere}{}{}}}}
 \endinput
