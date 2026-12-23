@@ -34,6 +34,7 @@ Jedes Lern-PDF lädt nach `lern-schlicht` auch `\usepackage{lern-grafik}` und nu
 - Gegenüberstellung: `\Vergleich{Titel/Kopf/{Punkte}, …}{Merkmal/{Wert, Wert}, …}`; genau zwei Seiten: `form=gegenueber`
 - Wiederkehrende Abläufe, die besser werden (Lernschleife, Vorhersage → Arbeit → Abgleich, Wochenrhythmus): `\Schleife[hervor=<Nr.>]{Titel/Kopf/{Punkte}, …}{Text am Rücklauf}` (Kästen in einer Reihe, Akzentpfeil unten zurück zum Anfang).
 - Notiz- oder Logsystem an einem Beispiel zeigen: `\Notizseite[titel=Zeichen]{Kopf links/Kopf rechts}{Zeichen/Text, …}{Zeichen/Bedeutung, …}` (linierte Seite, Legende rechts; Text mit Komma in `{…}`).
+- Stellung eines Teils in einem System (bekommt/gibt weiter): `\Drehscheibe{Mitte}{Quelle/Objekt, …}{Ziel/Objekt, …}`; die Objekte stehen auf den Pfeilen, eine Seite darf leer sein.
 - Folienvorlagen: `\Folie{x,y}{Überschrift}{TikZ-Inhalt}{Unterschrift}` in einem `tikzpicture` (Folie 6,8 × 3,825 cm, zwei pro Reihe: x = 0 und 7.4), Gruppe in `Fuellen`.
 - 2x2-Matrix (Risikomatrix, Vierfelder): `\Vierfeld[x={Achse}, y={Achse}]{Titel/Kopf/{Punkte}/Ton, …}` (oben links, oben rechts, unten links, unten rechts; Ton warn|akzent|leer; Felder einer Reihe gleich hoch).
 - **Layout-Fehler immer in der Vorlage beheben, nie nur im Dokument:** Findet die Prüfung Überlauf, Überlappung oder Alignment-Fehler, wird `lern-grafik.sty`/`lern-schlicht.sty` so korrigiert (oder um eine Prüfung mit Warnung im Log erweitert), dass es nicht wieder passieren kann. `\Vergleich` warnt z. B., wenn eine Zeile mehr Werte als Spalten hat.

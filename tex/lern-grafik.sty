@@ -49,6 +49,7 @@
 %     (Lernschleife, Vorhersage -> Arbeit -> Abgleich, Wochenrhythmus). Kopf leer lassen (nur echte Verweise).
 %   \Notizseite[titel=<Legende>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}   linierte Beispielseite
 %     eines Notiz- oder Logsystems, Legende rechts als Kasten; Legende leer = volle Breite.
+%   \Drehscheibe{Mitte}{Quelle/Objekt, ...}{Ziel/Objekt, ...}   wer einem Teil was liefert und wem er was übergibt (Objekte auf den Pfeilen)
 %   \Folie{x,y}{Überschrift}{TikZ-Inhalt}{Unterschrift}   Skizze einer 16:9-Folie (6.8 x 3.825 cm) in einem tikzpicture, für Folienvorlagen.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-grafik}[2026/12/16 Grafiktypen für Lernvorlagen]
@@ -731,6 +732,34 @@
     \if\relax\detokenize{#3}\relax\else
       \node[lg pfeiltext,font=\scriptsize\bfseries,text=ls-akzent] (lg@pt) at ({(\lg@sa+\lg@se)/2},\lg@sy) {#3};\fi
   \end{tikzpicture}}
+% ---------------------------------------------------------------- Drehscheibe (was ein Teil bekommt und was er weitergibt)
+% \Drehscheibe{Mitte}{Quelle/Objekt, ...}{Ziel/Objekt, ...}
+%   Für die Stellung eines Teils in einem System: links, wer ihm was liefert, rechts, wem er was übergibt.
+%   Die Objekte stehen auf den Pfeilen (das, was übergeben wird). Eine Seite darf leer bleiben. Breite = Satzspiegel.
+\newcommand{\Drehscheibe}[3]{%
+  \pgfmathsetmacro{\lg@W}{(\linewidth-0.6pt)/1cm}%
+  \gdef\lg@dl{0}\foreach \lg@x [count=\lg@c] in {#2}{\xdef\lg@dl{\lg@c}}%
+  \gdef\lg@dr{0}\foreach \lg@x [count=\lg@c] in {#3}{\xdef\lg@dr{\lg@c}}%
+  \pgfmathtruncatemacro{\lg@dn}{max(\lg@dl,\lg@dr)}%
+  \pgfmathsetmacro{\lg@bw}{0.2*\lg@W}\pgfmathsetmacro{\lg@cw}{0.24*\lg@W}%
+  \pgfmathsetmacro{\lg@cx}{0.38*\lg@W}\pgfmathsetmacro{\lg@rx}{0.8*\lg@W}%
+  \pgfmathsetmacro{\lg@ch}{\lg@dn*0.95-0.25}%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[draw=ls-akzent,line width=1pt,fill=ls-fond,rounded corners=3pt,minimum width=\lg@cw cm,minimum height=\lg@ch cm,
+      text width={(\lg@cw-0.3)*1cm},align=center,font=\small\bfseries,text=ls-akzent,inner sep=0pt] (lgd) at ({\lg@cx+\lg@cw/2},{-\lg@ch/2}) {#1};
+    \foreach \lg@a/\lg@b [count=\lg@i] in {#2}{%
+      \pgfmathsetmacro{\lg@y}{-((\lg@dn-\lg@dl)*0.95/2+(\lg@i-0.5)*0.95-0.075)}%
+      \node[draw=ls-linie,line width=0.6pt,fill=ls-fond,rounded corners=2pt,minimum width=\lg@bw cm,minimum height=0.7cm,
+        text width={(\lg@bw-0.3)*1cm},align=center,font=\footnotesize\bfseries,text=ls-text,inner sep=0pt] at ({\lg@bw/2},\lg@y) {\lg@a};
+      \draw[lg pfeil] (\lg@bw,\lg@y) -- (\lg@cx,\lg@y)
+        node[midway,above,font=\scriptsize\itshape,text=ls-akzent,inner sep=2pt,text width={(\lg@cx-\lg@bw-0.2)*1cm},align=center] {\lg@b};}%
+    \foreach \lg@a/\lg@b [count=\lg@i] in {#3}{%
+      \pgfmathsetmacro{\lg@y}{-((\lg@dn-\lg@dr)*0.95/2+(\lg@i-0.5)*0.95-0.075)}%
+      \node[draw=ls-linie,line width=0.6pt,fill=ls-fond,rounded corners=2pt,minimum width=\lg@bw cm,minimum height=0.7cm,
+        text width={(\lg@bw-0.3)*1cm},align=center,font=\footnotesize\bfseries,text=ls-text,inner sep=0pt] at ({\lg@rx+\lg@bw/2},\lg@y) {\lg@a};
+      \draw[lg pfeil] ({\lg@cx+\lg@cw},\lg@y) -- (\lg@rx,\lg@y)
+        node[midway,above,font=\scriptsize\itshape,text=ls-akzent,inner sep=2pt,text width={(\lg@rx-\lg@cx-\lg@cw-0.2)*1cm},align=center] {\lg@b};}%
+  \end{tikzpicture}}
 % ---------------------------------------------------------------- Notizseite (linierte Seite mit Kurzzeichen, daneben die Legende)
 % \Notizseite[titel=<Legendentitel>]{Kopf links/Kopf rechts}{Zeichen/Text, ...}{Zeichen/Bedeutung, ...}
 %   Zeigt ein Notiz- oder Logsystem an einem Beispiel: eine Zeile pro Eintrag, Zeichen in Akzentfarbe vorn.
@@ -776,7 +805,7 @@
   \node[anchor=north west,font=\scriptsize,text=ls-grau,text width=6.8cm,align=left,inner sep=0pt] at (0,-0.22) {\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par};
 \end{scope}}
 \AtEndOfPackage{\AtBeginDocument{%
-  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld,Schleife,Notizseite\do{%
+  \@for\lg@cmd:=Kreislauf,Pyramide,Prozess,Mindmap,Pruefschema,Zeitstrahl,Vergleich,Rad,Vierfeld,Schleife,Notizseite,Drehscheibe\do{%
     \expandafter\xpretocmd\csname\lg@cmd\endcsname{\lg@vor\begin{lrbox}{\lg@gbox}}{}{}%
     \expandafter\xapptocmd\csname\lg@cmd\endcsname{\end{lrbox}\lg@platziere}{}{}}}}
 \endinput
