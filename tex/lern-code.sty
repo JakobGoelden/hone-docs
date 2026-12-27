@@ -1,0 +1,63 @@
+% lern-code.sty -- Codeblöcke für lern-schlicht (27.12.2026). Nach lern-schlicht laden.
+%   \CodeDatei[Etikett]{go|python|text}{datei}    ein Block, Etikett in der Randspalte
+%   \PyGo{datei}                                  datei.py und datei.go nebeneinander, gleich hoch
+%   \code{fmt.Println}                           Code im Fließtext: farbiges Kästchen wie in Obsidian
+%   \begin{codeblock}[Etikett]{go} ... \end{codeblock}   Code direkt im Dokument
+% Optionen: nummern (Standard) Fläche mit Zeilennummern | flaeche ohne Nummern | linie nur eine Linie
+% Farben: Akzent = Schlüsselwort, Grau = Kommentar, Sand = Text in Anführungszeichen. Sonst nichts.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-code}[2026/12/27 Codebloecke]
+\RequirePackage{listings}\RequirePackage[most]{tcolorbox}
+\def\lc@form{nummern}
+\DeclareOption{flaeche}{\def\lc@form{flaeche}}
+\DeclareOption{linie}{\def\lc@form{linie}}
+\DeclareOption{nummern}{\def\lc@form{nummern}}
+\ProcessOptions\relax
+\colorlet{lc-text}{ls-text}\colorlet{lc-wort}{ls-akzent}\colorlet{lc-grau}{ls-grau}
+\definecolor{lc-string}{HTML}{D9BE8C}
+\def\lc@tmp{hell}\ifx\ls@hell\lc@tmp\definecolor{lc-string}{HTML}{8A5A1C}\fi   % auf hellem Papier dunkler
+\newcommand{\lc@mono}{\fontfamily{lmtt}\fontsize{8.3}{12.5}\selectfont}
+\lstdefinelanguage{go}{morekeywords={break,case,chan,const,continue,default,defer,else,for,func,go,goto,
+  if,import,interface,map,package,range,return,select,struct,switch,type,var,nil,true,false},
+  sensitive=true,morecomment=[l]{//},morecomment=[s]{/*}{*/},morestring=[b]",morestring=[b]`}
+\lstdefinelanguage{python}{morekeywords={and,as,class,def,del,elif,else,except,for,from,if,import,in,is,not,or,
+  pass,raise,return,self,try,while,with,None,True,False},sensitive=true,morecomment=[l]{\#},
+  morestring=[b]",morestring=[b]'}
+\lstdefinelanguage{text}{}
+\lstset{basicstyle=\lc@mono\color{lc-text},keywordstyle=\color{lc-wort},commentstyle=\color{lc-grau},
+  stringstyle=\color{lc-string},columns=fullflexible,keepspaces=true,showstringspaces=false,upquote=true,
+  aboveskip=0pt,belowskip=0pt,tabsize=4,inputencoding=utf8,extendedchars=true,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1}
+\tcbset{lc/basis/.style={enhanced,arc=0pt,boxrule=0pt,frame hidden,boxsep=0pt,before skip=8pt,after skip=8pt,
+  left=10pt,right=3pt,top=8pt,bottom=8pt,colback=ls-fond,listing only,parbox=false}}
+\def\lc@tmp{linie}\ifx\lc@form\lc@tmp
+  \tcbset{lc/basis/.append style={opacityback=0,top=1pt,bottom=1pt,borderline west={1pt}{0pt}{ls-linie}}}\fi
+\def\lc@tmp{nummern}\ifx\lc@form\lc@tmp
+  \tcbset{lc/basis/.append style={left=20pt,right=2pt}}
+  \lstdefinestyle{lcnr}{numbers=left,numberstyle=\lc@mono\color{ls-grau!70!ls-fond},numbersep=6pt}
+\else\lstdefinestyle{lcnr}{}\fi
+% Etikett auf der Randachse (3,5 mm vor der Textkante), auf Höhe der ersten Codezeile
+\newlength{\lc@ein}\setlength{\lc@ein}{10pt}\def\lc@tmp{nummern}\ifx\lc@form\lc@tmp\setlength{\lc@ein}{20pt}\fi
+\newlength{\lc@ab}\setlength{\lc@ab}{16.6pt}
+\def\lc@tmp{linie}\ifx\lc@form\lc@tmp\setlength{\lc@ab}{9.6pt}\fi
+\def\lc@tmp{nummern}\ifx\lc@form\lc@tmp\setlength{\lc@ab}{16.6pt}\fi
+\newcommand{\lc@rand}[1]{\node[anchor=base east,inner sep=0pt] at ([xshift=\dimexpr0.38pt-3.5mm\relax,yshift=-\lc@ab]frame.north west)
+  {\footnotesize\bfseries\color{ls-grau}\textls[40]{\MakeUppercase{#1}}};}
+\newtcbinputlisting{\lc@datei}[3]{lc/basis,listing file={#3},listing options={language=#2,style=lcnr},
+  overlay={\if\relax\detokenize{#1}\relax\else\lc@rand{#1}\fi}}
+\newcommand{\CodeDatei}[3][]{\lc@datei{#1}{#2}{#3}}
+\newtcblisting{codeblock}[2][]{lc/basis,listing options={language=#2,style=lcnr},
+  overlay={\if\relax\detokenize{#1}\relax\else\lc@rand{#1}\fi}}
+\newtcbinputlisting{\lc@halb}[5]{lc/basis,raster multicolumn=#5,listing file={#3},listing options={language=#2,style=lcnr},top=22pt,
+  overlay={\node[anchor=north west,inner sep=0pt] at ([xshift=\lc@ein,yshift=-8pt]frame.north west)
+    {\footnotesize\bfseries\color{#4}\textls*[40]{\MakeUppercase{#1}}};}}
+\newcommand{\PyGo}[1]{\par\begin{tcbraster}[raster columns=20,raster equal height=rows,raster column skip=4mm,
+  raster before skip=8pt,raster after skip=8pt]
+  \lc@halb{Python}{python}{#1.py}{ls-grau}{9}\lc@halb{Go}{go}{#1.go}{ls-akzent}{11}\end{tcbraster}\par}
+% Inline-Code: heller Akzentton auf getöntem Grund. Schreibt seine Lage ins Log (wie \luecke), damit
+% pruefe_ausrichtung.py am Zeilenanfang das Kästchen statt des eingerückten Texts misst.
+\newtcbox{\lc@inline}{on line,arc=1.6pt,boxrule=0pt,frame hidden,boxsep=0pt,left=2.6pt,right=2.6pt,top=1.6pt,bottom=1.6pt,
+  enhanced,colback=ls-akzent!17!ls-seite}
+\DeclareRobustCommand{\code}[1]{\leavevmode\pdfsavepos\write-1{LSLUECKE \the\c@page\space\the\pdflastxpos\space\the\pdflastypos}%
+  \lc@inline{\fontfamily{lmtt}\fontsize{9.3}{11}\selectfont\frenchspacing\color{ls-akzent!75!ls-text}\vphantom{(p}#1}}
+\endinput

@@ -1,0 +1,38 @@
+% Beispiel für lern-code: Codeblöcke und Inline-Code. Zweimal pdflatex.
+\begin{filecontents*}[overwrite]{beispiel-code-paar.py}
+def summe(zahlen):
+    s = 0
+    for z in zahlen:
+        s += z
+    return s
+\end{filecontents*}
+\begin{filecontents*}[overwrite]{beispiel-code-paar.go}
+func summe(zahlen []int) int {
+    s := 0
+    for _, z := range zahlen {
+        s += z
+    }
+    return s
+}
+\end{filecontents*}
+\documentclass{article}
+\providecommand{\Stil}{\usepackage[druck]{lern-modern}\usepackage{lern-schlicht}}\Stil
+\usepackage{lern-code}
+\begin{document}
+\Kopf{Codeblöcke}{Vorlage}{lern-code: Blöcke mit Zeilennummern und Code im Text}
+\begin{block}{Ein Block}
+\begin{codeblock}[Go]{go}
+// Kommentare sind grau
+func main() {
+    fmt.Println("Texte sind sandfarben")
+}
+\end{codeblock}
+\begin{itemize}
+\item Code im Text steht im Kästchen: \code{fmt.Println} oder \code{go run .}
+\item \code{:=} am Zeilenanfang sitzt auf derselben Kante wie Text.
+\end{itemize}
+\end{block}
+\begin{block}{Zwei Sprachen nebeneinander}
+\PyGo{beispiel-code-paar}
+\end{block}
+\end{document}
