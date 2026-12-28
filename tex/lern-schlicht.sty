@@ -176,6 +176,7 @@
 % \lsAnhang[Beschreibung]{datei.md}: hängt eine Datei unsichtbar ans PDF (PDF-Anhang, nicht auf der Seite),
 %   z. B. maschinenlesbare Regeln für eine KI. Lesen: pdfdetach -list / -saveall, oder Anhang-Leiste im Viewer.
 \RequirePackage{embedfile}
+\RequirePackage{lern-quelle}   % \lsQuelle[weitere, Dateien]: die .tex-Quelle ans PDF hängen
 \newcommand{\lsAnhang}[2][]{\embedfile[desc={#1},mimetype=text/markdown,afrelationship=/Supplement]{#2}}
 \newif\ifls@imkasten\newcommand{\lsdichtmax}{2}
 \AddToHook{para/after}{\ifls@imkasten\ifnum\@listdepth=0 \ifnum\prevgraf>\lsdichtmax\relax\edef\ls@zl{\the\prevgraf}%

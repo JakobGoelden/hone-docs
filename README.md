@@ -62,6 +62,9 @@ Zweimal `pdflatex`. Alle Befehle: Kommentar oben in `tex/lern-grafik.sty` und `t
 
 Felder trennt `/`, Listen `,`: ein Wert mit Komma kommt in `{…}`.
 
+## Quelle im PDF mitgeben
+`\lsQuelle` direkt nach `\begin{document}` hängt die `.tex`-Datei unsichtbar ans PDF, `\lsQuelle[bau.py, bild.png]` auch das Bau-Skript und Bilder. Wer das PDF bekommt, holt sie mit `pdfdetach -saveall DATEI.pdf` (oder über die Anhang-Leiste im PDF-Programm) heraus und kann es mit diesen Vorlagen weiterbearbeiten. Der Skill fragt vor jedem neuen PDF, ob du das willst. Kommentare und Namen in der Quelle sind dann für alle Empfänger sichtbar.
+
 ## Lizenz
 GPL-3.0-or-later (Copyleft), siehe [LICENSE](LICENSE): Änderungen an Vorlagen und Skill bleiben offen. Dokumente, die du damit baust, gehören dir und fallen nicht unter die Lizenz.
 
