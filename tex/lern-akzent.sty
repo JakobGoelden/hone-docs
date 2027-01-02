@@ -1,0 +1,59 @@
+% lern-akzent.sty -- wählbare Akzentfarbe für alle Vorlagen. Wird von lern-schlicht und lern-cheatsheet geladen.
+%   \usepackage[akzent=pink]{lern-schlicht}      Name aus der Liste
+%   \usepackage[akzent=C2185B]{lern-schlicht}    eigene Farbe als HTML-Wert, 6 Stellen, ohne #
+%   ohne Option oder akzent=standard             die Standardfarbe des Stils
+% Namen: pink lila blau tuerkis gruen orange gold rot. Jeder Name hat zwei Töne: hell für dunkle Seiten,
+% dunkel für helles Papier. Bei rot wird die Warnfarbe orange, damit "wichtig" und "Fehler" verschieden bleiben.
+% Lesbarkeit: liegt der Kontrast zur Seite unter 4,5:1, wird der Ton schrittweise zur Textfarbe gemischt (Hinweis im Log).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-akzent}[2027/01/02 waehlbare Akzentfarbe]
+% xcolor lädt die Vorlage selbst (mit [table]); hier nicht laden, sonst Optionskonflikt.
+\def\la@wahl{standard}\def\la@standard{standard}
+\newcommand{\la@farbe}[3]{\@namedef{la@#1@dunkel}{#2}\@namedef{la@#1@hell}{#3}}   % Name, Ton auf dunkler Seite, Ton auf heller Seite
+\la@farbe{pink}{F58AD0}{B3257F}
+\la@farbe{lila}{BBA2F5}{6A45B5}
+\la@farbe{blau}{84B4F7}{1F5FA8}
+\la@farbe{tuerkis}{6CD0D0}{0F6F7C}
+\la@farbe{gruen}{86D1A1}{27743F}
+\la@farbe{orange}{F2AC6B}{A84F0C}
+\la@farbe{gold}{D8BD7C}{80611F}
+\la@farbe{rot}{F28B8B}{B3261E}
+% \la@option{akzent=...} aus \DeclareOption* der Vorlage; alles andere: Warnung statt stillem Ignorieren
+\def\la@option#1{\expandafter\la@teile#1==\@nil{#1}}
+\def\la@teile#1=#2=#3\@nil#4{\def\la@k{#1}\def\la@v{akzent}%
+  \ifx\la@k\la@v\edef\la@wahl{#2}\ifx\la@wahl\@empty\let\la@wahl\la@standard\fi
+  \else\PackageWarningNoLine{lern-akzent}{Unbekannte Option '#4'}\fi}
+\ExplSyntaxOn
+\cs_new_protected:Npn \la_kanal:nN #1#2
+  { \fp_set:Nn #2 { #1 > 0.04045 ? ((#1+0.055)/1.055)^2.4 : #1/12.92 } }
+\fp_new:N \l_la_r_fp \fp_new:N \l_la_g_fp \fp_new:N \l_la_b_fp \fp_new:N \l_la_eins_fp \fp_new:N \l_la_zwei_fp
+\cs_new_protected:Npn \la_rgb:w #1,#2,#3 \q_stop #4
+  { \la_kanal:nN {#1} \l_la_r_fp \la_kanal:nN {#2} \l_la_g_fp \la_kanal:nN {#3} \l_la_b_fp
+    \fp_set:Nn #4 { 0.2126*\l_la_r_fp + 0.7152*\l_la_g_fp + 0.0722*\l_la_b_fp } }
+\cs_new_protected:Npn \la_helligkeit:nN #1#2
+  { \convertcolorspec{named}{#1}{rgb}\l_tmpa_tl \exp_after:wN \la_rgb:w \l_tmpa_tl \q_stop #2 }
+% #1 Farbe, #2 Seite, #3 Text: mischt #1 in 10-%-Schritten zu #3, bis der Kontrast zu #2 reicht
+\cs_new_protected:Npn \laLesbar #1#2#3
+  { \la_helligkeit:nN {#2} \l_la_zwei_fp \colorlet{la@roh}{#1} \bool_set_false:N \l_tmpa_bool
+    \int_step_inline:nnnn {100} {-10} {0}
+      { \bool_if:NF \l_tmpa_bool
+          { \colorlet{#1}{la@roh!##1!#3} \la_helligkeit:nN {#1} \l_la_eins_fp
+            \fp_compare:nNnF { (max(\l_la_eins_fp,\l_la_zwei_fp)+0.05)/(min(\l_la_eins_fp,\l_la_zwei_fp)+0.05) } < {4.5}
+              { \bool_set_true:N \l_tmpa_bool
+                \int_compare:nNnF {##1} = {100}
+                  { \PackageWarningNoLine{lern-akzent}{Akzent~\la@wahl\space zu~schwach~auf~der~Seite,~Ton~angepasst~(##1\c_percent_str)} } } } } }
+\cs_new_protected:Npn \la@hexpruefen #1
+  { \regex_match:nVF { \A [0-9A-Fa-f]{6} \Z } #1
+      { \PackageError{lern-akzent}{Akzentfarbe~'#1'~unbekannt}{Namen:~standard~pink~lila~blau~tuerkis~gruen~orange~gold~rot,~oder~6~Stellen~HTML~ohne~Raute.}
+        \def\la@wahl{1F5FA8} } }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+\ExplSyntaxOff
+% \la@setze{Zielfarbe}{hell|dunkel}{Seite}{Text}: nichts tun bei standard
+\newif\ifla@eigen
+\newcommand{\la@setze}[4]{\ifx\la@wahl\la@standard\la@eigenfalse\else\la@eigentrue
+  \ifcsname la@\la@wahl @#2\endcsname\edef\la@hex{\csname la@\la@wahl @#2\endcsname}%
+  \else\la@hexpruefen\la@wahl\let\la@hex\la@wahl\fi
+  \definecolor{#1}{HTML}{\la@hex}\laLesbar{#1}{#3}{#4}\fi}
+\def\la@rot{rot}
+\newcommand{\la@warn}[2]{\ifx\la@wahl\la@rot\ifnum\pdfstrcmp{#2}{hell}=0 \definecolor{#1}{HTML}{A84F0C}\else\definecolor{#1}{HTML}{F2AC6B}\fi\fi}
+\endinput

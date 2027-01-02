@@ -3,7 +3,8 @@
 Ruhige LaTeX-Vorlagen für Dokumente aller Art (Lernzettel, Handouts, Berichte, Manifeste) und ein [Claude Code](https://claude.com/claude-code)-Skill, der sie automatisch benutzt. Teil des Arbeitsablaufs **Hone**.
 *Calm LaTeX templates for any document (study notes, handouts, reports, manifestos), plus a Claude Code skill that uses them. Part of the Hone workflow (German UI).*
 
-- **Drei Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), plus `lern-cheatsheet` für dichte Hilfsblätter.
+- **Vier Looks, dieselben Befehle:** Modern (Collegeblock), Luxe (Nachtblau/Messing), Cozy (Cremepapier), Print (weiß, farbsparend), plus `lern-cheatsheet` für dichte Hilfsblätter.
+- **Akzentfarbe wählbar:** acht Farben oder ein eigener Farbcode, mit einer Option.
 - **Typografie nach Regeln:** eine Randachse für Nummern und Etiketten, ~75 Zeichen pro Zeile, feste Typo-Skala, Farbe nur mit Bedeutung.
 - **Sechzehn Grafiktypen** (`lern-grafik`): Kreislauf, Pyramide, Prozess, Mindmap, Prüfschema, Zeitstrahl, Vergleich, Blöcke (Raster), Farbrad, Vierfeld (2x2-Matrix), Schleife (Ablauf mit Rücklauf), Notizseite (Notizsystem mit Legende), Folie (Folienskizze), Drehscheibe (was ein Teil bekommt und weitergibt), Rahmenwerk (ein ganzes Framework mit Grenze), Graph (Kurven aus Formeln).
 - **Lange Dokumente** (`lern-buch`): Kapitelseiten mit klickbarem Mini-Inhalt, helle und dunkle Seiten, Verweise mit Seitenzahl, Druckblätter. Beispiel: `beispiele/beispiel-buch.pdf`.
@@ -24,6 +25,18 @@ Beispiele: [`beispiele/`](beispiele) (u. a. `beispiel-grafik.pdf` mit allen Graf
 Dieselben Grafiken in Cozy, Modern und Modern hell (die Farben kommen aus dem Stil):
 
 ![Stile](beispiele/grafiken/stile.png)
+
+## Akzentfarben
+```latex
+\usepackage[druck]{lern-modern}\usepackage[akzent=pink]{lern-schlicht}     % Name
+\usepackage[druck]{lern-luxe}\usepackage[akzent=C2185B]{lern-schlicht}     % eigener HTML-Wert ohne #
+```
+Namen: `pink lila blau tuerkis gruen orange gold rot`; ohne Option gilt die Standardfarbe des Stils. Zu schwache eigene Farben werden an die Seite angepasst (Hinweis im Log). Im Cheatsheet: `\usepackage[drei,akzent=lila]{lern-cheatsheet}`.
+
+![Akzentfarben](beispiele/grafiken/akzente.png)
+
+## Print: farbsparend drucken
+`\usepackage{lern-print}\usepackage{lern-schlicht}`: weiße Seite ohne Muster, schwarzer Text, feine Linien statt Farbflächen, Farbe nur in Grafiken, bei „Achtung“ und in Code. Beispiel: [`beispiele/beispiel-print.pdf`](beispiele/beispiel-print.pdf).
 
 ## Installation
 ```bash

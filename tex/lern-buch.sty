@@ -35,10 +35,11 @@
 \newcommand{\lbHellFarben}[9]{\def\lb@hell{\ls@farben{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{#9}%
   \definecolor{lx-seite}{HTML}{#1}\definecolor{lx-himmel}{HTML}{#7}\definecolor{lx-block}{HTML}{#1}\definecolor{lx-fond}{HTML}{#7}%
   \definecolor{lx-text}{HTML}{#2}\definecolor{lx-grau}{HTML}{#3}\definecolor{lx-gold}{HTML}{#4}\definecolor{lx-aufgold}{HTML}{#1}%
-  \definecolor{lx-rot}{HTML}{#5}\colorlet{lx-linie}{lx-gold!32!lx-block}}}
+  \definecolor{lx-rot}{HTML}{#5}\la@setze{ls-akzent}{hell}{ls-seite}{ls-text}\la@warn{ls-warn}{hell}\ifla@eigen\colorlet{lx-gold}{ls-akzent}\fi
+  \colorlet{lx-linie}{lx-gold!32!lx-block}}}
 \lbHellFarben{FFFFFF}{1E1E1E}{6E6E6E}{8A6A35}{A4473A}{DDDDDD}{F5F5F3}{EEEEEE}{DDDDDD}
 \newcommand{\SeiteDunkel}{\clearpage\@for\lb@c:=\lb@farbliste\do{\expandafter\lb@hole\expandafter{\lb@c}}\pagecolor{ls-seite}\color{ls-text}}
-\newcommand{\SeiteHell}{\clearpage\lb@hell\pagecolor{ls-seite}\color{ls-text}}
+\newcommand{\SeiteHell}{\clearpage\ifls@print\else\lb@hell\fi\pagecolor{ls-seite}\color{ls-text}}
 % ---------------------------------------------------------------- Nummer am block-Titel
 \let\lb@titel\ls@titel\def\lb@nr{}
 \newcommand{\Nr}[1]{\gdef\lb@nr{#1}}
@@ -54,10 +55,10 @@
   #2\nobreak{\color{ls-grau}\leaders\hbox to 0.6em{\hss.\hss}\hfill}\nobreak\makebox[2.2em][r]{#3}\par}\ignorespaces}
 \newcommand{\l@kap}[2]{\par\addvspace{9pt}\needspace{3\baselineskip}{\leftskip=\lb@tocnr\rightskip=2.2em plus 1fil\parfillskip=-\rightskip\parindent=0pt
   \noindent\hspace*{-\lb@tocnr}{\large\bfseries #1}\nobreak\hfill\makebox[2.2em][r]{\bfseries #2}\par}\nobreak}
-\newcommand{\l@teil}[2]{\addvspace{2pt}\lb@toc{\lb@tocnr}{\bfseries\color{ls-akzent}#1}{#2}}
+\newcommand{\l@teil}[2]{\addvspace{2pt}\lb@toc{\lb@tocnr}{\bfseries\color{\ls@etikett}#1}{#2}}
 \newcommand{\l@kern}[2]{\lb@toc{\lb@tocin}{\small #1}{\small #2}}
 \newcommand{\Inhalt}{{\parskip=0pt\begin{multicols}{2}\raggedright\@starttoc{toc}\end{multicols}}}
-\DeclareRobustCommand{\lbKnr}[1]{\makebox[\lb@tocnr][l]{\color{ls-akzent}#1}}
+\DeclareRobustCommand{\lbKnr}[1]{\makebox[\lb@tocnr][l]{\color{\ls@etikett}#1}}
 % ---------------------------------------------------------------- Mini-Inhalt je Kapitel (liest das .toc des letzten Laufs)
 \def\lb@cur{}
 \def\lb@kapnum\lbKnr#1#2\@nil{\gdef\lb@cur{#1}}
@@ -69,7 +70,7 @@
 \newif\iflb@first
 \newcommand{\lb@ml}[4]{\def\lb@t{#1}\def\lb@k{teil}%
   \ifx\lb@t\lb@k\par\def\lb@t{#2}\ifx\lb@t\lb@umbruch\columnbreak\else\iflb@first\else\addvspace{7pt}\fi\fi\global\lb@firstfalse
-    \needspace{2\baselineskip}\lb@toc{0pt}{\hyperlink{#4}{\bfseries\color{ls-akzent}#2}}{\hyperlink{#4}{#3}}%
+    \needspace{2\baselineskip}\lb@toc{0pt}{\hyperlink{#4}{\bfseries\color{\ls@etikett}#2}}{\hyperlink{#4}{#3}}%
   \else\lb@toc{0.9em}{\hyperlink{#4}{#2}}{\hyperlink{#4}{#3}}\fi}
 \newcommand{\lb@minitoc}[1]{\ifcsname lb@mini@#1\endcsname
   {\parskip=0pt\small\begin{multicols}{2}\raggedright\global\lb@firsttrue\csname lb@mini@#1\endcsname\end{multicols}}\fi}
@@ -78,21 +79,21 @@
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north east,inner sep=0,text=ls-akzent,opacity=0.16,font=\fontsize{230}{230}\selectfont\bfseries] at ([xshift=-3cm,yshift=-1.6cm]current page.north east) {#2};
   \end{tikzpicture}\par
-  \vspace*{0.2\textheight}\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{#1 #2}}\par\vspace{6pt}
+  \vspace*{0.2\textheight}\noindent{\color{\ls@etikett}\lbSerif\small\bfseries\textls[220]{#1 #2}}\par\vspace{6pt}
   \noindent{\fontsize{40}{46}\selectfont\bfseries #3}\par\vspace{14pt}
   \noindent\begin{minipage}{0.86\linewidth}\raggedright{\Large #4}\end{minipage}\par\vspace{24pt}
   \if\relax\detokenize{#5}\relax\else\noindent\begin{minipage}{0.75\linewidth}\raggedright{\large\itshape\color{ls-text!85!ls-seite}\enquote{#5}}\par\vspace{5pt}{\small\color{ls-grau}#6}\end{minipage}\fi
-  \vfill\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{\lbMiniName{#1}}}\par\vspace{5pt}
+  \vfill\noindent{\color{\ls@etikett}\lbSerif\small\bfseries\textls[220]{\lbMiniName{#1}}}\par\vspace{5pt}
   \lb@minitoc{#2}\par\vspace*{0.6cm}
   \clearpage\Nr{#2}}
 \newcommand{\Teil}[2]{\par\addvspace{16pt}\needspace{16\baselineskip}\phantomsection\addcontentsline{toc}{teil}{#1}%
-  \noindent{\color{ls-akzent}\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{3pt}\noindent{\Large\bfseries\color{ls-akzent}#1}\par\nobreak
+  \noindent{\color{\ls@etikett}\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{3pt}\noindent{\Large\bfseries\color{\ls@etikett}#1}\par\nobreak
   \if\relax\detokenize{#2}\relax\else{\noindent\color{ls-grau}\small\itshape #2\par}\nobreak\fi\vspace{4pt}\nobreak}
 \newcommand{\Kern}[2][]{\par\addvspace{11pt}\needspace{6\baselineskip}\phantomsection\addcontentsline{toc}{kern}{#2}%
-  \if\relax\detokenize{#1}\relax\else\ls@marke{{\large\bfseries\color{ls-akzent}#1}}\fi\noindent{\large\bfseries #2}\par\nobreak\vspace{2pt}}
-\newcommand{\Verweis}[2]{\hyperref[#1]{{\color{ls-akzent}#2}}\nobreak\,{\color{ls-grau}\scriptsize\pageref*{#1}}}
+  \if\relax\detokenize{#1}\relax\else\ls@marke{{\large\bfseries\color{\ls@etikett}#1}}\fi\noindent{\large\bfseries #2}\par\nobreak\vspace{2pt}}
+\newcommand{\Verweis}[2]{\hyperref[#1]{{\color{\ls@etikett}#2}}\nobreak\,{\color{ls-grau}\scriptsize\pageref*{#1}}}
 % ---------------------------------------------------------------- Druckblätter
-\newcommand{\BlattKopf}[1]{\par\addvspace{7pt}\needspace{3\baselineskip}\noindent{\color{ls-akzent}\bfseries #1}\par\nobreak\vspace{2pt}}
-\newcommand{\Blatt}[4][\lbBlattName]{\SeiteHell\phantomsection\addcontentsline{toc}{teil}{#3}\noindent{\color{ls-akzent}\lbSerif\small\bfseries\textls[220]{#1 · #2}}\par\vspace{3pt}
+\newcommand{\BlattKopf}[1]{\par\addvspace{7pt}\needspace{3\baselineskip}\noindent{\color{\ls@etikett}\bfseries #1}\par\nobreak\vspace{2pt}}
+\newcommand{\Blatt}[4][\lbBlattName]{\SeiteHell\phantomsection\addcontentsline{toc}{teil}{#3}\noindent{\color{\ls@etikett}\lbSerif\small\bfseries\textls[220]{#1 · #2}}\par\vspace{3pt}
   \noindent{\LARGE\bfseries #3}\par\vspace{2pt}\noindent{\color{ls-grau}\small\itshape #4}\par\vspace{4pt}\small}
 \endinput

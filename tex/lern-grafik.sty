@@ -63,6 +63,10 @@
   \providecolor{ls-seite}{HTML}{FFFFFF}\providecolor{ls-text}{HTML}{1B1F24}\providecolor{ls-grau}{HTML}{6A737D}%
   \providecolor{ls-akzent}{HTML}{1F6FB2}\providecolor{ls-warn}{HTML}{C0392B}%
   \providecolor{ls-linie}{HTML}{C9D1D9}\providecolor{ls-fond}{HTML}{EEF2F6}}
+% Kasten ohne eigenen Rahmen: Fläche in Kastenfarbe; im Stil Print (weiße Flächen) stattdessen eine feine Linie
+\tikzset{lg flaeche/.style={fill=ls-fond}}
+\def\lg@flaeche{22}\def\lg@warnflaeche{55}   % Deckung großer Farbflächen in %, im Print schwach (spart Toner)
+\@ifpackageloaded{lern-print}{\tikzset{lg flaeche/.append style={draw=ls-linie,line width=0.5pt}}\def\lg@flaeche{7}\def\lg@warnflaeche{28}}{}
 % Stichpunkte unter einer Überschrift: gestrichelter Rahmen über die volle Kastenbreite (immer exakt so breit wie
 % Überschrift, Pfeil oder Kasten darüber: text width = Kastenbreite - 2*5pt Innenabstand - 0.5pt Linie), Fläche in Kastenfarbe (halb transparent)
 \tikzset{lg punkte/.style={draw=ls-linie,dashed,dash pattern=on 2pt off 1.5pt,line width=0.5pt,fill=ls-fond,fill opacity=0.5,text opacity=1,
@@ -90,7 +94,7 @@
   \def\lg@w{22}% Pfeil wölbt sich 22° nach außen
   \pgfmathsetmacro{\lg@s}{360/\lg@n}%
   \begin{tikzpicture}
-    \fill[ls-akzent!22!ls-seite] (0,0) circle (\lg@h);
+    \fill[ls-akzent!\lg@flaeche!ls-seite] (0,0) circle (\lg@h);
     \node[font=\bfseries,text=ls-text,align=center,text width={1.4*\lg@h cm}] at (0,0) {#2};
     \foreach \lg@t/\lg@u [count=\lg@i from 0] in {#3}{%
       \pgfmathsetmacro{\lg@a}{90-\lg@i*\lg@s}%
@@ -134,7 +138,7 @@
       \pgfmathsetmacro{\lg@wm}{\lg@W/2*(1-\lg@ym/\lg@Y)}%
       \pgfmathsetmacro{\lg@wr}{\lg@sch>0?\lg@W/2:\lg@W/2*(0.45+0.55*\lg@i/max(\lg@n-1,1))}% Balken: halbe Breite (schichten: alle gleich)
       \pgfmathtruncatemacro{\lg@p}{4+(\lg@n-1-\lg@i)*22/max(\lg@n-1,1)}% unten blass, oben kräftig
-      \ifnum\lg@i=0 \ifx\lg@spitze\@empty\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\else\colorlet{lg@f}{ls-warn!55!ls-fond}\fi
+      \ifnum\lg@i=0 \ifx\lg@spitze\@empty\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\else\colorlet{lg@f}{ls-warn!\lg@warnflaeche!ls-fond}\fi
       \else\colorlet{lg@f}{ls-text!\lg@p!ls-fond}\fi
       \def\lg@tmp{balken}\ifx\lg@form\lg@tmp
         \filldraw[fill=lg@f,draw=ls-seite,line width=2.5pt] ({\lg@W/2-\lg@wr},\lg@yb) rectangle ({\lg@W/2+\lg@wr},\lg@yt);\let\lg@wm\lg@wr
@@ -277,7 +281,7 @@
       \foreach \lg@t/\lg@q/\lg@v [count=\lg@i from 0] in {#3}{%
         \pgfmathsetmacro{\lg@x}{\lg@i*\lg@w+\lg@w/2}%
         \draw[ls-akzent,line width=0.9pt] (\lg@x,-0.75) -- (\lg@x,-1.05);
-        \node[anchor=north,fill=ls-fond,rounded corners=2pt,inner sep=4pt,text width={\lg@w cm-0.35cm},align=left,
+        \node[anchor=north,lg flaeche,rounded corners=2pt,inner sep=4pt,text width={\lg@w cm-0.35cm},align=left,
           font=\footnotesize,text=ls-text] at (\lg@x,-1.05) {\let\lg@qq\lg@q\def\lg@q{}\lg@ast\ifx\lg@qq\@empty\else\par{\color{ls-grau}\lg@qq}\fi};}
     \else
       \node[circle,fill=ls-akzent!25!ls-seite,minimum size=1.7cm,inner sep=2pt,font=\bfseries,text=ls-text,align=center] (lg@m) at (\lg@W/2,0) {#2};
@@ -299,7 +303,7 @@
           \pgfmathsetmacro{\lg@x}{\lg@W/2+\lg@seite*2.45}%
           \ifnum\lg@seite<0 \let\lg@yk\lg@yl\else\let\lg@yk\lg@yr\fi
           \ifnum\lg@seite<0 \def\lg@an{north east}\else\def\lg@an{north west}\fi
-          \node[anchor=\lg@an,align=left,text width=4.2cm,fill=ls-fond,rounded corners=2pt,inner sep=5pt,font=\footnotesize,text=ls-text]
+          \node[anchor=\lg@an,align=left,text width=4.2cm,lg flaeche,rounded corners=2pt,inner sep=5pt,font=\footnotesize,text=ls-text]
             (lg@b\lg@i) at (\lg@x cm,\lg@yk) {\lg@kopf};
           \ifx\lg@pk\@empty\else
           \node[anchor=north west,align=left,text width=4.2cm,lg punkte,font=\footnotesize,text=ls-text]
@@ -329,7 +333,7 @@
     \foreach \lg@t/\lg@q/\lg@v/\lg@e/\lg@c/\lg@w [count=\lg@i from 1] in {#2}{\lg@ton
       \lg@liste\lg@pk\lg@v \lg@liste\lg@pe\lg@w
       \lg@zahl\lg@za\lg@v \lg@zahl\lg@zb\lg@w
-      \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=7.6cm,align=left,font=\footnotesize,text=ls-text]
+      \node[anchor=north west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width=7.6cm,align=left,font=\footnotesize,text=ls-text]
         (lg@q\lg@i) at (0.45cm,\lg@yy) {\lg@t\ifx\lg@q\@empty\else\hfill{\color{ls-grau}\lg@q}\fi};
       \coordinate (lg@pq\lg@i) at (lg@q\lg@i.south);
       \ifx\lg@pk\@empty\else
@@ -373,11 +377,11 @@
         \ifnum\lg@ob=1 \let\lg@ys\lg@yl\else\let\lg@ys\lg@yr\fi
         \edef\lg@y{\the\dimexpr\lg@yt-26pt\relax}\ifdim\lg@ys<\lg@y\edef\lg@y{\lg@ys}\fi
         \ifnum\lg@ob=1
-          \node[anchor=north east,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
+          \node[anchor=north east,lg flaeche,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
             (lg@z\lg@i) at (\lg@mx cm-0.8cm,\lg@y) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
           \draw[ls-akzent,line width=0.9pt,-{Stealth[length=5pt]},shorten <=5pt,shorten >=1pt] (lg@z\lg@i.east -| \lg@mx,0) -- (lg@z\lg@i.east);
         \else
-          \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
+          \node[anchor=north west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width=\lg@bw,align=left,font=\footnotesize,text=ls-text]
             (lg@z\lg@i) at (\lg@mx cm+0.8cm,\lg@y) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
           \draw[ls-akzent,line width=0.9pt,-{Stealth[length=5pt]},shorten <=5pt,shorten >=1pt] (lg@z\lg@i.west -| \lg@mx,0) -- (lg@z\lg@i.west);
         \fi
@@ -396,7 +400,7 @@
       % senkrecht: Datum in der Randspalte links, Linie, Kästen rechts; Abstand nach echter Höhe
       \gdef\lg@yy{0pt}%
       \foreach \lg@q/\lg@t/\lg@v [count=\lg@i from 1] in {#2}{\lg@punkte
-        \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=10.4cm,align=left,font=\footnotesize,text=ls-text]
+        \node[anchor=north west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width=10.4cm,align=left,font=\footnotesize,text=ls-text]
           (lg@z\lg@i) at (2.75cm,\lg@yy) {\lg@zkopf};
         \node[anchor=east,font=\small\bfseries,text=ls-akzent,inner sep=0pt] at (lg@z\lg@i.west -| 1.95,0) {\lg@q};
         \coordinate (lg@zd\lg@i) at (lg@z\lg@i.west -| 2.35,0);
@@ -423,10 +427,10 @@
               \node[anchor=south west,align=left,text width={\lg@w cm-0.5cm},lg punkte,font=\footnotesize,text=ls-text]
                 (lg@zpk) at (\lg@x,0.3) {\lg@pk};
               \coordinate (lg@zb) at ([yshift=3pt]lg@zpk.north west);\fi
-            \node[anchor=south west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+            \node[anchor=south west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
               (lg@z\lg@i) at (lg@zb) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
           \else
-            \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+            \node[anchor=north west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
               (lg@z\lg@i) at (\lg@x,-0.3) {{\bfseries\color{ls-akzent}\lg@q}\\\lg@zkopf};
           \fi
           \draw[ls-linie,line width=0.8pt] (\lg@x,0) -- (lg@z\lg@i.\ifnum\lg@ob=1 north\else south\fi\space west);
@@ -439,7 +443,7 @@
           \pgfmathsetmacro{\lg@x}{(\lg@i-0.5)*\lg@w}%
           \node[anchor=south,font=\small\bfseries,text=ls-akzent,inner sep=0pt] at (\lg@x,0.25) {\lg@q};
           \lg@zpunkt{\lg@x,0}
-          \node[anchor=north,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
+          \node[anchor=north,lg flaeche,rounded corners=2pt,inner sep=5pt,text width={\lg@w cm-0.5cm},align=left,font=\footnotesize,text=ls-text]
             (lg@z\lg@i) at (\lg@x,-0.3) {\lg@zkopf};
           \ifx\lg@pk\@empty\else
             \node[anchor=north west,align=left,text width={\lg@w cm-0.5cm},lg punkte,font=\footnotesize,text=ls-text]
@@ -471,7 +475,7 @@
       \gdef\lg@ya{0pt}%
       \foreach \lg@t/\lg@q/\lg@v [count=\lg@j from 1] in {#2}{\lg@punkte
         \ifnum\lg@j=1 \def\lg@an{north east}\pgfmathsetmacro{\lg@xx}{\lg@mx-1.25}\def\lg@al{right}\else\def\lg@an{north west}\pgfmathsetmacro{\lg@xx}{\lg@mx+1.25}\def\lg@al{left}\fi
-        \node[anchor=\lg@an,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width=4.6cm,align=\lg@al,font=\footnotesize,text=ls-text]
+        \node[anchor=\lg@an,lg flaeche,rounded corners=2pt,inner sep=5pt,text width=4.6cm,align=\lg@al,font=\footnotesize,text=ls-text]
           (lg@h\lg@j) at (\lg@xx cm,0) {\lg@kopfv};\lg@tief{lg@h\lg@j}
         \ifx\lg@pk\@empty\else
           \node[anchor=\lg@an,align=left,text width=4.6cm,lg punkte,font=\footnotesize,text=ls-text]
@@ -492,7 +496,7 @@
       \gdef\lg@ya{0pt}%
       \foreach \lg@t/\lg@q/\lg@v [count=\lg@j from 1] in {#2}{\lg@punkte
         \pgfmathsetmacro{\lg@xx}{\lg@xo+(\lg@j-1)*\lg@cw}%
-        \node[anchor=north west,fill=ls-fond,rounded corners=2pt,inner sep=5pt,text width={\lg@cw cm-0.3cm-10pt},align=left,font=\footnotesize,text=ls-text]
+        \node[anchor=north west,lg flaeche,rounded corners=2pt,inner sep=5pt,text width={\lg@cw cm-0.3cm-10pt},align=left,font=\footnotesize,text=ls-text]
           (lg@h\lg@j) at (\lg@xx cm,0) {\lg@kopfv};\lg@tief{lg@h\lg@j}
         \ifx\lg@pk\@empty\else
           \node[anchor=north west,align=left,text width={\lg@cw cm-0.3cm-10pt},lg punkte,font=\footnotesize,text=ls-text]
