@@ -105,11 +105,7 @@
 \fi
 % ===== Höhenlinien über die ganze Seite, haarfein (Runde 3: Wahl für Luxe)
 \def\lc@tmp{hoehenvoll}\ifx\lc@tx\lc@tmp
-  \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
-    \begin{scope}[shift={(current page.south west)},x=1cm,y=1cm,ls-akzent!11!ls-seite,line width=0.18pt]
-      \clip (0,0) rectangle (21,29.7);\input{lern-hoehenlinien}
-    \end{scope}
-  \end{tikzpicture}}}\fi
+  \def\lc@tmp{schnoerkel}\ifx\ls@grund\lc@tmp\else\ls@hoehenlinien\fi\fi   % nur auf dunklen Seiten, nie doppelt
 % ===== Texturen (Runde 3, Luxe)
 \def\lc@tmp{hoehen}\ifx\lc@tx\lc@tmp   % Höhenlinien wie auf einer Karte, oben rechts, sehr leise
   \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
