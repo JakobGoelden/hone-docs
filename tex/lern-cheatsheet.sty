@@ -1,14 +1,17 @@
 % lern-cheatsheet.sty -- Klausur-Hilfsblatt (pdflatex), Stil der DB-/Netztechnik-Cheatsheets
 % Dicht, A4, 3 mm Rand, kein Titel, keine Seitenzahlen, unteilbare Kästen.
 % Optionen: zwei | drei (Standard) | vier  = Spalten pro Seite
+%           akzent=pink | lila | ... | 6 Stellen HTML = alle Kästen in einer Farbe (Fallen bleiben rot), siehe lern-akzent.sty
 % Gleiche Namen wie lern-modern/lern-cozy, wo sinnvoll: karte, merke, definition, beispiel,
 % extra, falle, \Formel, \luecke, \marke, \hinweis, \kachel, tabelle/\tkopf/\tk, \Abschnitt.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{lern-cheatsheet}[2026/12/14 Klausur-Hilfsblatt]
 \def\lcs@cols{3}
+\RequirePackage{lern-akzent}   % vor den Optionen laden
 \DeclareOption{zwei}{\def\lcs@cols{2}}
 \DeclareOption{drei}{\def\lcs@cols{3}}
 \DeclareOption{vier}{\def\lcs@cols{4}}
+\DeclareOption*{\expandafter\la@option\expandafter{\CurrentOption}}
 \ProcessOptions\relax
 
 \RequirePackage[T1]{fontenc}
@@ -24,7 +27,6 @@
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{enumitem}
 \RequirePackage{tikz}
-\RequirePackage{lern-quelle}   % \lsQuelle[weitere, Dateien]: die .tex-Quelle ans PDF hängen
 \usetikzlibrary{positioning,arrows.meta,shapes.symbols,shapes.geometric,calc,decorations.pathreplacing}
 \setlist{nosep,leftmargin=7pt,labelsep=2pt}
 \pagestyle{empty}
@@ -44,6 +46,8 @@
 \definecolor{cT}{HTML}{2E4053}  % dunkel / Rest
 \definecolor{cG}{HTML}{6A737D}  % grau (Legende, Beispiele)
 \colorlet{cF}{cE}               % Fallen
+\la@setze{cT}{hell}{white}{black}\la@warn{cF}{hell}   % eigene Akzentfarbe: alle Kästen gleich, auch in lern-grafik
+\ifla@eigen\colorlet{cA}{cT}\colorlet{cB}{cT}\colorlet{cC}{cT}\colorlet{cD}{cT}\colorlet{cE}{cT}\colorlet{ls-akzent}{cT}\fi
 
 % ---- Schriftgröße pro Seite: \basefont{8.3}
 \newlength{\bfs}\newlength{\sfs}
@@ -102,6 +106,7 @@
 \newenvironment{extra}[1][]{\par\noindent\sm\color{cG}}{\par}
 % \Formel{..}: zentriert, wird automatisch auf Spaltenbreite verkleinert
 \RequirePackage{graphicx}
+\RequirePackage{lern-quelle}   % \\lsQuelle
 \newsavebox{\lcs@fbox}
 \newcommand{\Formel}[1]{\par\sbox{\lcs@fbox}{$\displaystyle #1$}\vspace{0.5pt}{\centering
   \ifdim\wd\lcs@fbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\lcs@fbox}}\else\usebox{\lcs@fbox}\fi\par}\vspace{0.5pt}}

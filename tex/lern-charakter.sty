@@ -6,6 +6,7 @@
 \DeclareOption{lampe}{\def\lc@tx{lampe}}\DeclareOption{streifen}{\def\lc@tx{streifen}}
 \DeclareOption{guilloche}{\def\lc@tx{guilloche}}\DeclareOption{leinen}{\def\lc@tx{leinen}}\DeclareOption{hoehenvoll}{\def\lc@tx{hoehenvoll}}\DeclareOption{hoehen}{\def\lc@tx{hoehen}}\DeclareOption{deco}{\def\lc@tx{deco}}\DeclareOption{punkte}{\def\lc@tx{punkte}}\DeclareOption{rahmen}{\def\lc@tx{rahmen}}
 \ProcessOptions\relax
+\@ifpackageloaded{lern-print}{\def\lc@tx{}}{}   % Print: nie eine Textur
 \RequirePackage{tikz}
 \newif\iflc@inbox
 % Stichpunktregel erzwungen: jede Liste außerhalb eines Textblocks steht automatisch in einem (nie lose Stichpunkte).

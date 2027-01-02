@@ -1,0 +1,12 @@
+% lern-print.sty -- Stil "Print": zum Ausdrucken, möglichst wenig Farbe und Toner.
+%   \usepackage{lern-print}\usepackage{lern-schlicht}                   Text, Nummern und Etiketten schwarz
+%   \usepackage{lern-print}\usepackage[akzent=blau]{lern-schlicht}      Nummern und Etiketten in der Akzentfarbe
+% Weiße Seite ohne Muster, keine Farbflächen: Kästen, Tabellen und Grafiken haben feine graue Linien statt Flächen.
+% Farbe steht nur in den Grafiken (Linien, kleine Töne), bei "Achtung" und in Code. Gleiche Befehle wie die anderen Stile.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-print}[2027/01/02 Lernvorlage Print]
+\DeclareOption{druck}{}   % wie bei den anderen Stilen erlaubt, hier immer an
+\ProcessOptions\relax
+\RequirePackage[druck]{lern-modern}   % Befehle und Helvetica; Farben und Flächen setzt lern-schlicht
+\AtBeginDocument{\@ifpackageloaded{lern-schlicht}{}{\PackageError{lern-print}{lern-schlicht fehlt}{Danach \string\usepackage{lern-schlicht} laden.}}}
+\endinput

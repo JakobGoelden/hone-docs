@@ -30,6 +30,7 @@
   literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1}
 \tcbset{lc/basis/.style={enhanced,arc=0pt,boxrule=0pt,frame hidden,boxsep=0pt,before skip=8pt,after skip=8pt,
   left=10pt,right=3pt,top=8pt,bottom=8pt,colback=ls-fond,listing only,parbox=false}}
+\@ifpackageloaded{lern-print}{\tcbset{lc/basis/.append style={borderline={0.5pt}{0pt}{ls-linie}}}}{}   % Print: Linie statt Fläche
 \def\lc@tmp{linie}\ifx\lc@form\lc@tmp
   \tcbset{lc/basis/.append style={opacityback=0,top=1pt,bottom=1pt,borderline west={1pt}{0pt}{ls-linie}}}\fi
 \def\lc@tmp{nummern}\ifx\lc@form\lc@tmp

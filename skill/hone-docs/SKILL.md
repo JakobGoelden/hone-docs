@@ -1,6 +1,6 @@
 ---
 name: hone-docs
-description: Use whenever you make or restyle a PDF document (study notes, Zusammenfassung, handout, report, manifesto, exam cheat sheet / Hilfsblatt). Builds it with the lern-* LaTeX styles and the fixed graphic types of lern-grafik instead of an ad-hoc preamble or hand-made TikZ.
+description: Use whenever the user asks for hone-docs (dictation may write "Home Docs") or you make or restyle a PDF document (study notes, Zusammenfassung, handout, report, manifesto, exam cheat sheet / Hilfsblatt). Builds it with the lern-* LaTeX styles and the fixed graphic types of lern-grafik instead of an ad-hoc preamble or hand-made TikZ.
 ---
 
 # Lerndokumente mit den lern-Vorlagen
@@ -8,13 +8,27 @@ description: Use whenever you make or restyle a PDF document (study notes, Zusam
 Jedes neue oder umgebaute Lern-PDF nutzt die Vorlagen aus diesem Repo, nie eine eigene Präambel.
 Installiert mit `install.sh`: `tex/` liegt dann im TEXMFHOME (`\usepackage{lern-…}` geht überall). Befehlsliste: `README.md` im Repo.
 
+## Ablauf vor dem Bauen: drei Fragen in dieser Reihenfolge
+1. **Stil**, 2. **Akzentfarbe**, 3. **Quelle mitgeben?** Alle in einem Popup, falls vorhanden. Was der Nutzer schon gesagt hat („in Print“, „mit Pink“), nicht noch einmal fragen.
+
 ## Welcher Stil? Fragen
 Vor jedem neuen Lern-PDF (nicht bei Änderungen an einem bestehenden) den Nutzer fragen (Popup, falls vorhanden), passendster zuerst:
-- **Modern** (Collegeblock bei Nacht, Helvetica): `\usepackage[druck]{lern-modern}\usepackage{lern-schlicht}`; hell zum Drucken: `[hell]{lern-schlicht}`
+- **Modern** (Collegeblock bei Nacht, Helvetica): `\usepackage[druck]{lern-modern}\usepackage{lern-schlicht}`; hell: `[hell]{lern-schlicht}`
 - **Luxe** (Nachtblau mit Messing, Palatino): `\usepackage[druck]{lern-luxe}\usepackage{lern-schlicht}`
 - **Cozy** (Cremepapier im Lampenlicht, Palatino): `\usepackage[druck]{lern-cozy}\usepackage{lern-schlicht}`
+- **Print** (zum Ausdrucken, farbsparend: weiße Seite, schwarzer Text, feine Linien statt Flächen, Farbe nur in Grafiken; Helvetica): `\usepackage{lern-print}\usepackage{lern-schlicht}`
 - **Cheatsheet** (dicht, 2 Seiten, kein Titel, für Klausur-Hilfsblätter): `\usepackage{lern-cheatsheet}`
+Print heißt auch „Basic“ oder „zum Drucken“. Nicht mit `lern-charakter` (Texturen) kombinieren.
+Fasst das Popup nur vier Optionen: Modern, Luxe, Cozy, Print; bei Hilfsblättern Cheatsheet statt Cozy. Zum Ausdrucken Print zuerst.
 Merkt sich der Nutzer einen Lieblingsstil (Memory, CLAUDE.md), den nehmen.
+
+## Akzentfarbe: immer direkt nach dem Stil fragen
+Zweite Frage im selben Popup: **„Welche Akzentfarbe?“** Optionen: **Standard** (Farbe des Stils; bei Print: schwarzer Text) (Empfohlen) · **Pink** · **Lila** · **Blau**. In der Frage dazuschreiben: „Andere über ‚Other‘: türkis, grün, orange, gold, rot oder ein Farbcode wie C2185B“.
+- Einbauen: `[akzent=pink]{lern-schlicht}`; Namen `pink lila blau tuerkis gruen orange gold rot` oder 6 Stellen HTML ohne `#`. Mit anderen Optionen: `[hell,akzent=lila]`. Standard = Option weglassen.
+- Farbwünsche in Worten („so ein Mint“) selbst in einen Farbcode übersetzen, nicht nachfragen.
+- Die Farbe gilt überall: Nummern, Etiketten, Grafiken, Code, Buchseiten. Zu schwache Farben passt `lern-akzent` an die Seite an (Hinweis im Log; beim Zeigen dazusagen). Bei `rot` wird „Achtung“ orange.
+- Cheatsheet: `[drei,akzent=lila]{lern-cheatsheet}` macht alle Kästen einfarbig; ohne Option behält jedes Thema seine Farbe.
+- Farben nie im Dokument mit `\definecolor{ls-akzent}` überschreiben.
 
 ## Quelle mitgeben? Immer am Anfang fragen
 Vor jedem neuen PDF, zusammen mit der Stilfrage (dasselbe Popup, eigene Frage), auch wenn der Stil schon feststeht: **„Soll die Quelle (das Skript, aus dem das PDF entsteht) im PDF stecken? Dann können andere es leichter bearbeiten.“**
