@@ -16,6 +16,17 @@ Vor jedem neuen Lern-PDF (nicht bei Änderungen an einem bestehenden) den Nutzer
 - **Cheatsheet** (dicht, 2 Seiten, kein Titel, für Klausur-Hilfsblätter): `\usepackage{lern-cheatsheet}`
 Merkt sich der Nutzer einen Lieblingsstil (Memory, CLAUDE.md), den nehmen.
 
+## Quelle mitgeben? Immer am Anfang fragen
+Vor jedem neuen PDF, zusammen mit der Stilfrage (dasselbe Popup, eigene Frage), auch wenn der Stil schon feststeht: **„Soll die Quelle (das Skript, aus dem das PDF entsteht) im PDF stecken? Dann können andere es leichter bearbeiten.“**
+- **Ja, anhängen**: für PDFs, die an andere gehen und dort weiterbearbeitet werden.
+- **Nein**: für fertige Fassungen, oder wenn die Quelle niemanden etwas angeht.
+
+Bei Ja: `\lsQuelle` direkt nach `\begin{document}` hängt die `.tex`-Datei unsichtbar an; braucht der Bau mehr (ein Skript, das die `.tex` erzeugt, Bilder, `\input`-Dateien), kommt es dazu: `\lsQuelle[bau.py, bild.png]` (Dateinamen ohne Leerzeichen, im selben Ordner). Nicht die Vorlagen selbst anhängen, die stehen in diesem Repo.
+- **Vor dem Anhängen die Quelle durchsehen:** Kommentare, Notizen, Namen, Pfade und Zugangsdaten sieht jeder Empfänger. Raus damit, oder nachfragen.
+- Nach dem Bau prüfen: `pdfdetach -list DATEI.pdf` nennt jede Datei; im Log keine `lern-quelle Warning` (Datei fehlt).
+- Beim Übergeben dazusagen, dass die Quelle drinsteckt und wie man sie herausholt: `pdfdetach -saveall DATEI.pdf` oder die Anhang-Leiste im PDF-Programm.
+- Bei Änderungen an einem bestehenden PDF nicht neu fragen: die frühere Antwort gilt. Bekommt man ein PDF mit Quelle, diese auspacken und darin arbeiten, statt es nachzubauen.
+
 ## Gestaltung (Alignment zuerst)
 - Eine Randachse: Abschnitts-/Schrittnummern und Etiketten (Merke, Achtung, Definition …) hängen links in der Randspalte, enden 3,5 mm vor der Textkante, auf der Grundlinie der ersten Zeile. Text hat genau eine linke Kante. Nach jedem Bau hineinzoomen (`pdftoppm -r 160`) und prüfen. Nach jedem Bau `python3 tex/pruefe_ausrichtung.py DATEI.pdf --log DATEI.log`: laufen lassen: prüft jede Zeile wortgenau gegen die gemeinsamen Achsen (NEAR = knapp daneben, MARGIN = Randnummer nicht bündig, RIGHT = über den rechten Rand); jede Meldung beheben, bei Vorlagenfehlern in der Vorlage. lern-schlicht schaltet den optischen Randausgleich (microtype protrusion) ab, Kanten sind geometrisch bündig. Grafiken und `\luecke` schreiben ihre Lage ins Log, der Prüfer nimmt Text in Grafiken aus und meldet Overfull-Boxen. Grafiken bis 3 % neben Satzspiegelbreite rasten exakt ein; Bloecke, Prozess, Mindmap, Zeitstrahl und Vergleich sind standardmäßig satzspiegelbreit. Eigene TikZ-Grafiken immer in `Fuellen` setzen.
 - Etiketten kurz. Satzspiegel 14,5 cm; für Grafiken bis 17 cm `[breit]`.

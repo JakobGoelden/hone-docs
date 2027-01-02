@@ -1,0 +1,17 @@
+% lern-quelle.sty -- hängt die Quelle eines PDFs unsichtbar an das PDF selbst, damit andere es bearbeiten können.
+% Wird von lern-schlicht und lern-cheatsheet geladen.
+%   \lsQuelle                       die .tex-Datei dieses Dokuments
+%   \lsQuelle[bau.py, bild.png]     dazu das Bau-Skript und weitere Dateien, die zum Bauen nötig sind
+% Direkt nach \begin{document}. Auspacken: pdfdetach -saveall DATEI.pdf, oder Anhang-Leiste im Viewer.
+% Vorher prüfen: Kommentare, Namen und Pfade in der Quelle sieht jeder, der das PDF bekommt.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lern-quelle}[2026/12/28 Quelle im PDF]
+\RequirePackage{embedfile}
+\newcommand{\ls@quelldatei}[2]{\IfFileExists{#1}%
+  {\embedfile[desc={#2},afrelationship=/Source]{#1}}%
+  {\PackageWarningNoLine{lern-quelle}{Datei #1 fehlt, nicht angehaengt}}}
+\newcommand{\lsQuelle}[1][]{%
+  \ls@quelldatei{\jobname.tex}{Quelle zum Bearbeiten (Vorlagen: github.com/JakobGoelden/hone-docs)}%
+  \edef\ls@qliste{\zap@space#1 \@empty}%
+  \@for\ls@q:=\ls@qliste\do{\ifx\ls@q\@empty\else
+    \expandafter\ls@quelldatei\expandafter{\ls@q}{Zum Bauen noetig}\fi}}
