@@ -12,7 +12,8 @@
 %   Farbe nur mit Bedeutung: Akzent = wichtig, Warnfarbe = Fehler, Grau = Nebensache.
 %   Kein dichter Fließtext in Kästen: mehr als 2 Zeilen am Stück -> Stichpunkte (Warnung im Log).
 %
-% Optionen:  Hintergrund  karo | punkte | lampe | blanko  (modern: karo, cozy: lampe, luxe: blanko)
+% Optionen:  Hintergrund  karo | punkte | lampe | blanko | schnoerkel  (modern: karo, cozy: lampe, luxe: blanko)
+%                         schnoerkel = feine Höhenlinien; nur auf dunklen Seiten, auf hellen (hell, Cozy, Print, \SeiteHell) immer aus
 %            Helligkeit   dunkel | hell              (modern/luxe: dunkel, cozy: hell)
 %            Luxe-Farbe   nachtblau (Standard) | champagner | tanne | espresso | gold
 %            Akzent       akzent=pink | lila | blau | tuerkis | gruen | orange | gold | rot | 6 Stellen HTML (siehe lern-akzent.sty)
@@ -31,6 +32,8 @@
 \DeclareOption{punkte}{\def\ls@grund{punkte}}
 \DeclareOption{blanko}{\def\ls@grund{blanko}}
 \DeclareOption{lampe}{\def\ls@grund{lampe}}
+\newif\ifls@schnoerkel
+\DeclareOption{schnoerkel}{\ls@schnoerkeltrue}
 \DeclareOption{hell}{\def\ls@hell{hell}}
 \DeclareOption{dunkel}{\def\ls@hell{dunkel}}
 \DeclareOption{champagner}{\def\ls@palette{champagner}}
@@ -43,6 +46,7 @@
 \ProcessOptions\relax
 
 \def\ls@stil{}
+\ifls@schnoerkel\def\ls@grund{}\fi   % ersetzt Karo usw., nie zwei Muster übereinander
 \@ifpackageloaded{lern-modern}{\def\ls@stil{modern}}{}
 \@ifpackageloaded{lern-cozy}{\def\ls@stil{cozy}}{}
 \@ifpackageloaded{lern-luxe}{\def\ls@stil{luxe}}{}
@@ -53,6 +57,11 @@
   \ifx\ls@grund\@empty\def\ls@grund{lampe}\fi\fi
 \ifx\ls@grund\@empty\def\ls@grund{blanko}\fi
 \ifx\ls@hell\@empty\def\ls@hell{dunkel}\fi
+\def\ls@tmp{hell}
+\ifls@schnoerkel\ifx\ls@hell\ls@tmp
+  \PackageWarningNoLine{lern-schlicht}{schnoerkel gibt es nur auf dunklen Seiten, hier weggelassen}
+\else\def\ls@grund{schnoerkel}\fi\fi
+\newif\ifls@helleseite\ifx\ls@hell\ls@tmp\ls@helleseitetrue\fi   % lern-buch schaltet das pro Seite um
 
 % ---- Farben: seite, text, grau (Nebensache), akzent (wichtig), warn (Fehler), linie, fond, raster, rand
 \def\ls@farben#1#2#3#4#5#6#7#8#9{\definecolor{ls-seite}{HTML}{#1}\definecolor{ls-text}{HTML}{#2}%
@@ -62,9 +71,9 @@
 \def\ls@head{}\def\ls@fachsep{ · }
 \def\ls@tmp{modern}\ifx\ls@stil\ls@tmp
   \def\ls@tmp{hell}\ifx\ls@hell\ls@tmp   % Collegeblock: weiß, hellblaues Karo, roter Rand
-    \ls@farben{FDFDFB}{1E242C}{6B7482}{1F5FA8}{C23B2B}{D5DCE6}{F1F4F8}{D3E0EE}{E7A3A0}
+    \ls@farben{FDFDFB}{1E242C}{6B7482}{1F5FA8}{C23B2B}{D5DCE6}{F1F4F8}{EBF1F6}{F0CBC8}
   \else                                   % Collegeblock bei Nacht
-    \ls@farben{12161C}{E3E6EB}{8A93A2}{6CC4DA}{EE8A8A}{2A313C}{1A1F27}{1F252E}{5A3A40}
+    \ls@farben{12161C}{E3E6EB}{8A93A2}{6CC4DA}{EE8A8A}{2A313C}{1A1F27}{171B22}{432F35}
   \fi
 \fi
 \def\ls@tmp{cozy}\ifx\ls@stil\ls@tmp
@@ -126,6 +135,7 @@
 \pagecolor{ls-seite}\color{ls-text}
 \tcbset{every box/.style={colupper=ls-text,collower=ls-text}}
 \def\ls@tmp{karo}\ifx\ls@grund\ls@tmp
+  % Karo bewusst kaum sichtbar: Text liegt darauf und muss ruhig lesbar bleiben
   \AddToHook{shipout/background}{\put(0,0){\begin{tikzpicture}[remember picture,overlay]
     \draw[ls-raster,line width=0.35pt,step=5mm] (current page.south west) grid (current page.north east);
     \ifls@breit\else\draw[ls-rand,line width=0.7pt] ([xshift=1cm]current page.south west) -- ([xshift=1cm]current page.north west);\fi
@@ -140,6 +150,14 @@
     \foreach \x in {0.5,1,...,20.6} {\foreach \y in {0.5,1,...,29.4}
       {\fill[ls-raster!70!ls-grau] ([xshift=\x cm,yshift=\y cm]current page.south west) circle (0.45pt);}}
   \end{tikzpicture}}}\fi
+
+% Schnörkel: Höhenlinien über die ganze Seite, haarfein, im Akzentton (auch von lern-charakter [hoehenvoll] benutzt)
+\newcommand{\ls@hoehenlinien}{\AddToHook{shipout/background}{\ifls@helleseite\else\put(0,0){\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.south west)},x=1cm,y=1cm,ls-akzent!11!ls-seite,line width=0.18pt]
+      \clip (0,0) rectangle (21,29.7);\input{lern-hoehenlinien}
+    \end{scope}
+  \end{tikzpicture}}\fi}}
+\def\ls@tmp{schnoerkel}\ifx\ls@grund\ls@tmp\ls@hoehenlinien\fi
 
 % ---- Fußzeile: klein, grau, am Satzspiegel
 \def\ls@fach{}

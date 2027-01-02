@@ -35,6 +35,10 @@ Namen: `pink lila blau tuerkis gruen orange gold rot`; ohne Option gilt die Stan
 
 ![Akzentfarben](beispiele/grafiken/akzente.png)
 
+## Hintergrund-Schnörkel (Höhenlinien)
+`\usepackage[schnoerkel]{lern-schlicht}` legt feine Höhenlinien im Akzentton hinter die Seite; ohne die Option sind sie aus. Nur auf dunklen Seiten (Modern dunkel, Luxe):
+auf hellen (Cozy, Print, `hell`, `\SeiteHell` in `lern-buch`) bleiben sie immer weg. Bei Modern ersetzen sie das Karo. Kombinierbar: `[schnoerkel,akzent=lila]`.
+
 ## Print: farbsparend drucken
 `\usepackage{lern-print}\usepackage{lern-schlicht}`: weiße Seite ohne Muster, schwarzer Text, feine Linien statt Farbflächen, Farbe nur in Grafiken, bei „Achtung“ und in Code. Beispiel: [`beispiele/beispiel-print.pdf`](beispiele/beispiel-print.pdf).
 

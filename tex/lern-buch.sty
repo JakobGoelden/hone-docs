@@ -38,8 +38,9 @@
   \definecolor{lx-rot}{HTML}{#5}\la@setze{ls-akzent}{hell}{ls-seite}{ls-text}\la@warn{ls-warn}{hell}\ifla@eigen\colorlet{lx-gold}{ls-akzent}\fi
   \colorlet{lx-linie}{lx-gold!32!lx-block}}}
 \lbHellFarben{FFFFFF}{1E1E1E}{6E6E6E}{8A6A35}{A4473A}{DDDDDD}{F5F5F3}{EEEEEE}{DDDDDD}
-\newcommand{\SeiteDunkel}{\clearpage\@for\lb@c:=\lb@farbliste\do{\expandafter\lb@hole\expandafter{\lb@c}}\pagecolor{ls-seite}\color{ls-text}}
-\newcommand{\SeiteHell}{\clearpage\ifls@print\else\lb@hell\fi\pagecolor{ls-seite}\color{ls-text}}
+\newif\iflb@grundhell\AtBeginDocument{\ifls@helleseite\lb@grundhelltrue\fi}   % Helligkeit des Stils merken
+\newcommand{\SeiteDunkel}{\clearpage\iflb@grundhell\else\global\ls@helleseitefalse\fi\@for\lb@c:=\lb@farbliste\do{\expandafter\lb@hole\expandafter{\lb@c}}\pagecolor{ls-seite}\color{ls-text}}
+\newcommand{\SeiteHell}{\clearpage\global\ls@helleseitetrue\ifls@print\else\lb@hell\fi\pagecolor{ls-seite}\color{ls-text}}
 % ---------------------------------------------------------------- Nummer am block-Titel
 \let\lb@titel\ls@titel\def\lb@nr{}
 \newcommand{\Nr}[1]{\gdef\lb@nr{#1}}

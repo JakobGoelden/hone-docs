@@ -8,8 +8,8 @@ description: Use whenever the user asks for hone-docs (dictation may write "Home
 Jedes neue oder umgebaute Lern-PDF nutzt die Vorlagen aus diesem Repo, nie eine eigene Präambel.
 Installiert mit `install.sh`: `tex/` liegt dann im TEXMFHOME (`\usepackage{lern-…}` geht überall). Befehlsliste: `README.md` im Repo.
 
-## Ablauf vor dem Bauen: drei Fragen in dieser Reihenfolge
-1. **Stil**, 2. **Akzentfarbe**, 3. **Quelle mitgeben?** Alle in einem Popup, falls vorhanden. Was der Nutzer schon gesagt hat („in Print“, „mit Pink“), nicht noch einmal fragen.
+## Ablauf vor dem Bauen: vier Fragen in dieser Reihenfolge
+1. **Stil**, 2. **Akzentfarbe**, 3. **Schnörkel** (nur dunkle Stile), 4. **Quelle mitgeben?** Alle in einem Popup, falls vorhanden. Was der Nutzer schon gesagt hat („in Print“, „mit Pink“), nicht noch einmal fragen.
 
 ## Welcher Stil? Fragen
 Vor jedem neuen Lern-PDF (nicht bei Änderungen an einem bestehenden) den Nutzer fragen (Popup, falls vorhanden), passendster zuerst:
@@ -29,6 +29,11 @@ Zweite Frage im selben Popup: **„Welche Akzentfarbe?“** Optionen: **Standard
 - Die Farbe gilt überall: Nummern, Etiketten, Grafiken, Code, Buchseiten. Zu schwache Farben passt `lern-akzent` an die Seite an (Hinweis im Log; beim Zeigen dazusagen). Bei `rot` wird „Achtung“ orange.
 - Cheatsheet: `[drei,akzent=lila]{lern-cheatsheet}` macht alle Kästen einfarbig; ohne Option behält jedes Thema seine Farbe.
 - Farben nie im Dokument mit `\definecolor{ls-akzent}` überschreiben.
+
+## Hintergrund-Schnörkel: dritte Frage, nur für dunkle Stile
+Feine Höhenlinien im Akzentton über die ganze Seite. Frage: **„Schnörkel im Hintergrund?“** (dazuschreiben: „nur bei Modern dunkel und Luxe“), Optionen **An** · **Aus**. Empfehlung: An bei Dokumenten zum Zeigen (Handout, Bericht, Buch), Aus bei dichten Lernzetteln.
+- An: `[schnoerkel]{lern-schlicht}`, kombinierbar: `[schnoerkel,akzent=lila]`. Bei Modern ersetzen sie das Karo. Aus = Option weglassen.
+- Helle Seiten sind zum Drucken da und haben nie Schnörkel: bei Cozy, Print, Modern hell, Cheatsheet und `\SeiteHell` schaltet die Vorlage sie selbst ab. Steht so ein Stil schon fest, die Frage weglassen; kommt „An“ zusammen mit einem hellen Stil zurück, ignorieren.
 
 ## Quelle mitgeben? Immer am Anfang fragen
 Vor jedem neuen PDF, zusammen mit der Stilfrage (dasselbe Popup, eigene Frage), auch wenn der Stil schon feststeht: **„Soll die Quelle (das Skript, aus dem das PDF entsteht) im PDF stecken? Dann können andere es leichter bearbeiten.“**
